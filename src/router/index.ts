@@ -1,9 +1,11 @@
 import { getMe } from '@/api/auth'
 import { HttpError } from '@/api/error'
-import { createMainLayout, MainLayoutInstance } from '@/layouts/MainLayout/MainLayout'
+import {
+  createMainLayout,
+  type MainLayoutInstance
+} from '@/layouts/MainLayout/MainLayout'
 import { renderErrorPage } from '@/pages/Error/Error'
 import { reactive } from '@/state/reactivity'
-import { store } from '@/state/store'
 
 import type { CleanupFn, Route, RouteParams } from './types'
 
@@ -22,9 +24,11 @@ export class Router {
   private currentCleanup: CleanupFn | null = null
   private mainLayout: MainLayoutInstance
   private activeParams: Record<string, string> = {}
+  private previousPath: string | null = null
 
-  private currentPath = reactive({
-    path: null as string | null
+  private state = reactive({
+    currentPath: null as string | null,
+    search: ''
   })
 
   constructor(rootElement: HTMLElement | Promise<HTMLElement>, onLogout: () => void) {
@@ -59,13 +63,23 @@ export class Router {
     return this.activeParams
   }
 
+  public get query(): URLSearchParams {
+    console.log(this.state.search)
+    return new URLSearchParams(this.state.search)
+  }
+
   public get currentRoute(): string | null {
-    return this.currentPath.path
+    return this.state.currentPath
+  }
+
+  public get previousRoute(): string | null {
+    return this.previousPath
   }
 
   public setBreadcrumbs(container: HTMLElement, roomName?: string) {
     container.innerHTML = ''
-    const paths = this.currentPath?.path?.split('/')
+    const cleanPath = this.state.currentPath?.split('?')[0]
+    const paths = cleanPath?.split('/')
     if (!paths) {
       return
     }
@@ -74,8 +88,9 @@ export class Router {
       const breadcrumbPath = `/${paths.slice(1, i).join('/')}`
 
       const breadcrumbEl = document.createElement('a')
-      breadcrumbEl.classList.add('link', 'link--s', 'link__breadcrumb')
+      breadcrumbEl.classList.add('link', 'link__sm', 'link__breadcrumb')
       breadcrumbEl.href = breadcrumbPath
+
       for (const [key, value] of Object.entries(BREADCRUMBS_TITLES_MAP)) {
         const breadcrumbRegExp = new RegExp(key)
         const isMatched = breadcrumbRegExp.test(breadcrumbPath)
@@ -98,6 +113,14 @@ export class Router {
   public navigate(url: string): void {
     window.history.pushState({}, '', url)
     this.handleRoute(window.location.pathname + window.location.search)
+  }
+
+  public back(fallbackUrl: string = '/'): void {
+    if (this.previousPath) {
+      this.navigate(this.previousPath)
+    } else {
+      this.navigate(fallbackUrl)
+    }
   }
 
   public start(): void {
@@ -124,12 +147,14 @@ export class Router {
   }
 
   private async handleRoute(fullUrl: string): Promise<void> {
-    const [pathname] = fullUrl.split('?')
+    const [pathname, search = ''] = fullUrl.split('?')
+    const cleanPath = pathname || '/'
+
     let matchedRoute: Route | null = null
     let params: RouteParams = {}
 
     for (const route of this.routes) {
-      const matched = this.matchRoute(route.path, pathname)
+      const matched = this.matchRoute(route.path, cleanPath)
       if (matched !== null) {
         matchedRoute = route
         params = matched
@@ -140,22 +165,30 @@ export class Router {
     const root = await this.rootElement
 
     if (!matchedRoute) {
+      this.activeParams = {}
+      this.state.search = search
+      this.state.currentPath = fullUrl
       renderErrorPage(root as HTMLDivElement, new HttpError(404, 'Страница не найдена'))
       return
     }
 
     if (matchedRoute.isProtected) {
       try {
-        const { user } = await getMe()
-        store.user = user
+        await getMe()
       } catch {
         this.navigate('/auth')
         return
       }
     }
-    this.currentPath.path = fullUrl
+
+    if (this.state.currentPath && this.state.currentPath !== fullUrl) {
+      this.previousPath = this.state.currentPath
+    }
+    console.log(fullUrl)
 
     this.activeParams = params
+    this.state.search = search
+    this.state.currentPath = fullUrl
 
     if (this.currentCleanup) {
       this.currentCleanup()
@@ -166,11 +199,7 @@ export class Router {
       document.title = `${matchedRoute.title} | We.Watch`
     }
 
-    if (root) {
-      root.innerHTML = ''
-    }
-
-    const searchParams = new URLSearchParams(window.location.search)
+    const searchParams = new URLSearchParams(search)
     const result = await matchedRoute.render({ params, query: searchParams })
 
     const pageElement = result instanceof HTMLElement ? result : result.element
@@ -179,6 +208,7 @@ export class Router {
       console.warn('Страница ничего не вернула в render()!', matchedRoute.path)
       return
     }
+
     if (!(result instanceof HTMLElement) && result.cleanup) {
       this.currentCleanup = result.cleanup
     }

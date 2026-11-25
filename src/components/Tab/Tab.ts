@@ -7,6 +7,7 @@ interface Props {
   text: string
   size: 's' | 'm' | 'l'
   type?: 'button' | 'link'
+  width?: string
   href?: string
 }
 
@@ -20,6 +21,10 @@ export function createTab(props: Props) {
   tabEl.textContent = props.text
   if (tabType === 'a') {
     ;(tabEl as HTMLLinkElement).href = props.href ?? '#'
+  }
+
+  if (props.width) {
+    tabEl.style.width = props.width
   }
 
   const state = reactive({

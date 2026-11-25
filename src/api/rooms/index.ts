@@ -1,8 +1,8 @@
 import { apiFetch } from '../client'
-import { MovieItem } from '../films/types'
+import { MediaItem } from '../types'
 import {
   Room,
-  RoomAddMovieItem,
+  RoomAddMediaItem,
   RoomDetailsResponse,
   RoomPayload,
   RoomsDeleteResponse,
@@ -91,8 +91,8 @@ export function getRoomDetails(roomId: number, query: string = '') {
   return apiFetch<RoomDetailsResponse>(endpoint)
 }
 
-export function addToWatchlist(payload: MovieItem, roomId?: number) {
-  return apiFetch<RoomAddMovieItem>(`/api/rooms/${roomId}/watchlist`, {
+export function addToWatchlist(payload: MediaItem, roomId?: number) {
+  return apiFetch<RoomAddMediaItem>(`/api/rooms/${roomId}/watchlist`, {
     method: 'POST',
     body: JSON.stringify(payload),
     headers: {

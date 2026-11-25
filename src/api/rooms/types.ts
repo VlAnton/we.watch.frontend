@@ -1,4 +1,4 @@
-import { MovieItem } from '../films/types'
+import { MediaItem } from '../types'
 
 export interface RoomPayload {
   name: string
@@ -11,7 +11,7 @@ export interface RoomsPostResponse {
 
 export interface RoomsDeleteResponse {
   success: boolean
-  item: MovieItem
+  item: MediaItem
 }
 
 export interface RoomsGetResponse {
@@ -33,7 +33,7 @@ export interface Room {
   membersCount: number
 }
 
-export interface RoomWatchlistItem extends MovieItem {
+export interface RoomWatchlistItem extends MediaItem {
   id: number
   movieId: number
   title: string
@@ -48,7 +48,7 @@ export interface RoomWithMovies extends Room {
   watchlist: RoomWatchlistItem[]
 }
 
-export interface RoomAddMovieItem {
+export interface RoomAddMediaItem {
   success: boolean
-  item: MovieItem
+  item: MediaItem
 }

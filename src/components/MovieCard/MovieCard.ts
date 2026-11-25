@@ -1,8 +1,8 @@
 import './MovieCard.scss'
 
-import type { MovieItem } from '@/api/films/types'
 import { addToWatchlist, getUserRoomsWithMovies, removeFromWatchlist } from '@/api/rooms'
 import { RoomWithMovies } from '@/api/rooms/types'
+import { MediaItem } from '@/api/types'
 import closeIconSvg from '@/assets/icons/close.svg?raw'
 import plusIconSvg from '@/assets/icons/plus.svg?raw'
 import { router } from '@/main'
@@ -15,7 +15,7 @@ import { createPoster } from '../Image/Image'
 import { toast } from '../Toast/Toast'
 import movieCardTemplate from './MovieCard.html?raw'
 
-interface MovieCardProps extends MovieItem {
+interface MovieCardProps extends MediaItem {
   deleteOnly?: boolean
   showContextMenu?: boolean
   onRoomDelete?: () => void
@@ -35,8 +35,8 @@ export function createMovieCard(props: MovieCardProps) {
 
   movieCardEl.id = `movie-${props.movieId}`
   movieCardEl.href = currentRoomId
-    ? `/rooms/${currentRoomId}/movies/${props.movieId}`
-    : `/movies/${props.movieId}`
+    ? `/rooms/${currentRoomId}/movies/${props.movieId}?${props.mediaType}`
+    : `/movies/${props.movieId}?${props.mediaType}`
 
   const cardTitle = movieCardEl.querySelector<HTMLElement>('.card__title')!
   const cardActions = movieCardEl.querySelector<HTMLElement>('.movie-card__actions')!

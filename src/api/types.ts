@@ -5,10 +5,11 @@ export interface TMDBSearchResponse<T> {
   total_results: number
 }
 
-export interface MovieItem {
+export interface MediaItem {
   movieId: number
   title: string
   posterPath: string
+  mediaType: 'movie' | 'tv'
 }
 
 export interface TMDBCastItem {
@@ -16,7 +17,7 @@ export interface TMDBCastItem {
   name: string
 }
 
-export interface TMDBMovieDetails {
+export interface TMDBMediaDetails {
   success: boolean
   data: {
     movieId: number
@@ -41,5 +42,6 @@ export interface TMDBMovieDetails {
     editors: string
     budgetUsd: string
     runtimeMinutes: string
+    mediaType: 'movie' | 'tv'
   }
 }

@@ -1,5 +1,5 @@
 import { apiFetch } from '../client'
-import { MovieItem, TMDBMovieDetails, TMDBSearchResponse } from './types'
+import { MediaItem, TMDBMediaDetails, TMDBSearchResponse } from '../types'
 
 export function getMovies(
   query: string,
@@ -16,7 +16,7 @@ export function getMovies(
 
   const endpoint = `/api/films/search${params.toString() ? `?${params.toString()}` : ''}`
 
-  return apiFetch<TMDBSearchResponse<MovieItem>>(endpoint, {
+  return apiFetch<TMDBSearchResponse<MediaItem>>(endpoint, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json'
@@ -26,7 +26,7 @@ export function getMovies(
 }
 
 export function getTMDBMovieDetails(movieId: number) {
-  return apiFetch<TMDBMovieDetails>(`/api/films/${movieId}`, {
+  return apiFetch<TMDBMediaDetails>(`/api/films/${movieId}`, {
     method: 'GET',
     headers: {
       'Content-Type': 'application/json'

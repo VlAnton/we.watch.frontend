@@ -1,7 +1,6 @@
 import './MovieDetailsPage.scss'
 
 import { getTMDBMovieDetails } from '@/api/films'
-import type { MovieItem, TMDBCastItem, TMDBMovieDetails } from '@/api/films/types'
 import {
   addToWatchlist,
   getRoomDetails,
@@ -9,6 +8,8 @@ import {
   removeFromWatchlist
 } from '@/api/rooms'
 import type { RoomWithMovies } from '@/api/rooms/types'
+import { getTMDBTvShowDetails } from '@/api/tv'
+import { MediaItem, TMDBCastItem, TMDBMediaDetails } from '@/api/types'
 import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
 import { createContextMenu } from '@/components/ContextMenu/ContextMenu'
@@ -23,7 +24,7 @@ import pageTemplate from './MovieDetailsPage.html?raw'
 const pageTemplateEl = document.createElement('template')
 pageTemplateEl.innerHTML = pageTemplate
 
-type MovieInfoField = readonly [key: keyof TMDBMovieDetails['data'], label: string]
+type MovieInfoField = readonly [key: keyof TMDBMediaDetails['data'], label: string]
 
 const MOVIE_INFO_FIELDS = [
   ['releaseDate', 'дата выхода'],
@@ -70,7 +71,7 @@ export async function renderMovieDetailsPage() {
     return Boolean(targetRoom?.watchlist.some((movie) => movie.movieId === movieId))
   }
 
-  function setMovieActions(movie: MovieItem) {
+  function setMovieActions(movie: MediaItem) {
     const contextMenu = createContextMenu({
       renderItem(room: RoomWithMovies) {
         const inRoom = room.watchlist.some((m) => m.movieId === movie.movieId)
@@ -170,7 +171,7 @@ export async function renderMovieDetailsPage() {
   function setRating(rating: number, votes: number) {
     const ratingTextEl = document.createElement('h3')
     ratingTextEl.classList.add('movie-details-page__rating')
-    ratingTextEl.textContent = rating.toString()
+    ratingTextEl.textContent = Number(rating.toString()).toFixed(1)
     ratingEl.appendChild(ratingTextEl)
 
     const votesEl = document.createElement('p')
@@ -179,7 +180,7 @@ export async function renderMovieDetailsPage() {
     ratingEl.appendChild(votesEl)
   }
 
-  function setMovieInfo(movieDetails: TMDBMovieDetails['data']) {
+  function setMovieInfo(movieDetails: TMDBMediaDetails['data']) {
     const fragment = document.createDocumentFragment()
     MOVIE_INFO_FIELDS.forEach(([field, title]) => {
       const rowTitle = document.createElement('p')
@@ -205,6 +206,8 @@ export async function renderMovieDetailsPage() {
 
   const roomId = router.params.roomId ? parseInt(router.params.roomId, 10) : null
   const movieId = parseInt(router.params.movieId, 10)
+  const getAction = router.query.has('tv') ? getTMDBTvShowDetails : getTMDBMovieDetails
+
   let room
 
   if (roomId) {
@@ -218,7 +221,7 @@ export async function renderMovieDetailsPage() {
   router.setBreadcrumbs(breadcrumbsEl, room?.name)
 
   try {
-    const { success, data: movieDetails } = await getTMDBMovieDetails(movieId)
+    const { success, data: movieDetails } = await getAction(movieId)
     if (!success) {
       throw new Error('попробуйте перезагрузить страницу')
     }
@@ -234,7 +237,8 @@ export async function renderMovieDetailsPage() {
     setMovieActions({
       movieId: movieDetails.movieId,
       title: movieDetails.title,
-      posterPath: movieDetails.posterPath ?? ''
+      posterPath: movieDetails.posterPath ?? '',
+      mediaType: movieDetails.mediaType
     })
 
     pageTitleEl.textContent = movieDetails.title
