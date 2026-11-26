@@ -4,10 +4,14 @@ import {
   createMainLayout,
   type MainLayoutInstance
 } from '@/layouts/MainLayout/MainLayout'
+import {
+  createMobileLayout,
+  type MobileLayoutInstance
+} from '@/layouts/MobileLayout/MobileLayout'
 import { renderErrorPage } from '@/pages/Error/Error'
 import { reactive } from '@/state/reactivity'
 
-import type { CleanupFn, Route, RouteParams } from './types'
+import type { CleanupFn, LayoutType, Route, RouteParams } from './types'
 
 const ROOM_ROUTE_REGEXP = '^/rooms/\\d+$'
 
@@ -22,9 +26,15 @@ export class Router {
   private routes: Route[] = []
   private rootElement: HTMLElement | Promise<HTMLElement>
   private currentCleanup: CleanupFn | null = null
-  private mainLayout: MainLayoutInstance
   private activeParams: Record<string, string> = {}
   private previousPath: string | null = null
+
+  private mainLayout: MainLayoutInstance
+  private mobileLayout: MobileLayoutInstance
+
+  private mobileQuery = window.matchMedia('(max-width: 768px)')
+  private currentPageElement: HTMLElement | null = null
+  private currentTargetLayout: LayoutType = 'main'
 
   private state = reactive({
     currentPath: null as string | null,
@@ -34,10 +44,17 @@ export class Router {
   constructor(rootElement: HTMLElement | Promise<HTMLElement>, onLogout: () => void) {
     this.rootElement = rootElement
 
-    this.mainLayout = createMainLayout({
+    const layoutProps = {
       onLogout,
       onNavigateHome: () => this.navigate('/'),
       getCurrentRoute: () => this.currentRoute
+    }
+
+    this.mainLayout = createMainLayout(layoutProps)
+    this.mobileLayout = createMobileLayout(layoutProps)
+
+    this.mobileQuery.addEventListener('change', () => {
+      this.syncLayout()
     })
 
     window.addEventListener('popstate', () => {
@@ -64,7 +81,6 @@ export class Router {
   }
 
   public get query(): URLSearchParams {
-    console.log(this.state.search)
     return new URLSearchParams(this.state.search)
   }
 
@@ -80,9 +96,7 @@ export class Router {
     container.innerHTML = ''
     const cleanPath = this.state.currentPath?.split('?')[0]
     const paths = cleanPath?.split('/')
-    if (!paths) {
-      return
-    }
+    if (!paths) return
 
     for (let i = paths.length - 1; i >= 2; i--) {
       const breadcrumbPath = `/${paths.slice(1, i).join('/')}`
@@ -127,6 +141,29 @@ export class Router {
     this.handleRoute(window.location.pathname + window.location.search)
   }
 
+  private async syncLayout(): Promise<void> {
+    if (!this.currentPageElement) return
+
+    const root = await this.rootElement
+
+    if (this.currentTargetLayout === 'none') {
+      if (root.firstElementChild !== this.currentPageElement) {
+        root.innerHTML = ''
+        root.appendChild(this.currentPageElement)
+      }
+      return
+    }
+
+    const activeLayout = this.mobileQuery.matches ? this.mobileLayout : this.mainLayout
+
+    if (root.firstElementChild !== activeLayout.element) {
+      root.innerHTML = ''
+      root.appendChild(activeLayout.element)
+    }
+
+    activeLayout.setContent(this.currentPageElement)
+  }
+
   private matchRoute(pattern: string, path: string): RouteParams | null {
     if (pattern === '/' && path === '/') return {}
 
@@ -166,6 +203,7 @@ export class Router {
 
     if (!matchedRoute) {
       this.activeParams = {}
+      this.currentPageElement = null
       this.state.search = search
       this.state.currentPath = fullUrl
       renderErrorPage(root as HTMLDivElement, new HttpError(404, 'Страница не найдена'))
@@ -184,7 +222,6 @@ export class Router {
     if (this.state.currentPath && this.state.currentPath !== fullUrl) {
       this.previousPath = this.state.currentPath
     }
-    console.log(fullUrl)
 
     this.activeParams = params
     this.state.search = search
@@ -213,15 +250,8 @@ export class Router {
       this.currentCleanup = result.cleanup
     }
 
-    const targetLayout = matchedRoute.layout ?? 'main'
-
-    if (targetLayout === 'main') {
-      root.innerHTML = ''
-      root.appendChild(this.mainLayout.element)
-      this.mainLayout.setContent(pageElement)
-    } else {
-      root.innerHTML = ''
-      root.appendChild(pageElement)
-    }
+    this.currentPageElement = pageElement
+    this.currentTargetLayout = matchedRoute.layout ?? 'main'
+    await this.syncLayout()
   }
 }

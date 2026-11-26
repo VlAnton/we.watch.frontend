@@ -1,0 +1,101 @@
+.app-sidebar {
+  width: 56px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 100;
+
+  // Затемнённый фон-оверлей на весь экран при открытии
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: $background-overlay;
+    backdrop-filter: blur(4px);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+    z-index: 1;
+  }
+
+  &--opened {
+    &::before {
+      opacity: 1;
+      pointer-events: auto; // Перехватывает клики по фону для закрытия
+    }
+
+    .app-sidebar-inner {
+      width: 180px;
+    }
+
+    .app-sidebar-inner__logo {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+
+  &-inner {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 2;
+
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    width: 56px;
+    height: 100dvh;
+    overflow: hidden;
+    background-color: $background-primary;
+    backdrop-filter: blur(12px);
+    border-right: 1px solid $border;
+
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &__container {
+      flex: 1;
+      width: 100%;
+      padding: 24px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+    }
+
+    &__left-side {
+      display: flex;
+      flex-direction: column;
+      gap: 30px;
+    }
+
+    &__header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    &__logo {
+      color: $logo;
+      user-select: none;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 20px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    &__tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    &__actions {
+      display: flex;
+      align-items: center;
+    }
+  }
+}

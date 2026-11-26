@@ -9,6 +9,7 @@ type IconButtonType =
 
 interface IconButtonProps<TData = void> {
   icon: string | SVGElement | HTMLElement
+  unclickable?: boolean
   size?: 's' | 'm' | 'l'
   type?: IconButtonType
   onClick?: (event?: MouseEvent) => void | Promise<TData>
@@ -62,6 +63,10 @@ export function createIconButton(props: IconButtonProps): IconButton {
   ) as HTMLElement
 
   const iconContainer = buttonRoot.querySelector<HTMLElement>('.icon-button__container')!
+
+  if (props.unclickable) {
+    buttonRoot.style.pointerEvents = 'none'
+  }
 
   setIcon(props.icon)
   setType(props.type || 'primary')

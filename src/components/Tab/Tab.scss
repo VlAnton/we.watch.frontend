@@ -1,7 +1,15 @@
 .tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
   position: relative;
   text-decoration: none;
   cursor: pointer;
+
+  &__text {
+    margin: 0;
+  }
 
   &:is(button) {
     background-color: $background-primary;
@@ -37,6 +45,17 @@
 
       &::after {
         transform: scaleX(1);
+      }
+    }
+
+    @include mobile {
+      &::after {
+        bottom: -4px;
+      }
+
+      &.tab--active,
+      &:hover {
+        transform: scale(1);
       }
     }
   }

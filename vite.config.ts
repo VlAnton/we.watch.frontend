@@ -24,7 +24,10 @@ export default defineConfig({
   css: {
     preprocessorOptions: {
       scss: {
-        additionalData: `@use "@/assets/styles/variables.scss" as *;\n`
+        additionalData: `
+          @use "@/assets/styles/variables.scss" as *;\n
+          @use "@/assets/styles/breakpoints.scss" as *;\n
+        `
       }
     }
   }
