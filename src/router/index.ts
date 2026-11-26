@@ -10,6 +10,7 @@ import {
 } from '@/layouts/MobileLayout/MobileLayout'
 import { renderErrorPage } from '@/pages/Error/Error'
 import { reactive } from '@/state/reactivity'
+import { store } from '@/state/store'
 
 import type { CleanupFn, LayoutType, Route, RouteParams } from './types'
 
@@ -32,7 +33,6 @@ export class Router {
   private mainLayout: MainLayoutInstance
   private mobileLayout: MobileLayoutInstance
 
-  private mobileQuery = window.matchMedia('(max-width: 768px)')
   private currentPageElement: HTMLElement | null = null
   private currentTargetLayout: LayoutType = 'main'
 
@@ -52,10 +52,6 @@ export class Router {
 
     this.mainLayout = createMainLayout(layoutProps)
     this.mobileLayout = createMobileLayout(layoutProps)
-
-    this.mobileQuery.addEventListener('change', () => {
-      this.syncLayout()
-    })
 
     window.addEventListener('popstate', () => {
       this.handleRoute(window.location.pathname + window.location.search)
@@ -154,7 +150,7 @@ export class Router {
       return
     }
 
-    const activeLayout = this.mobileQuery.matches ? this.mobileLayout : this.mainLayout
+    const activeLayout = store.isMobile ? this.mobileLayout : this.mainLayout
 
     if (root.firstElementChild !== activeLayout.element) {
       root.innerHTML = ''

@@ -49,4 +49,11 @@
     color: $text-grey;
     margin: 0;
   }
+
+  @include mobile {
+    flex-grow: 1;
+    width: 100%;
+    padding: 12px;
+    border-radius: 20px;
+  }
 }

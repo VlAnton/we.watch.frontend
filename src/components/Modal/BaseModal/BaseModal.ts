@@ -7,6 +7,7 @@ import baseModalTemplate from './BaseModal.html?raw'
 
 export interface BaseModalProps {
   title: string
+  size?: 'm' | 'l'
   content?: HTMLElement | string
   closable?: boolean
   onClose?: () => void
@@ -29,6 +30,7 @@ export function createBaseModal({
   title = '',
   content = '',
   closable = true,
+  size = 'm',
   onClose,
   onOpen
 }: BaseModalProps): BaseModalInstance {
@@ -38,6 +40,7 @@ export function createBaseModal({
     throw new Error('Не удалось загрузить шаблон BaseModal')
   }
 
+  const containerEl = root.querySelector<HTMLElement>('.modal__container')!
   const titleEl = root.querySelector<HTMLElement>('.modal__title')!
   const bodyEl = root.querySelector<HTMLElement>('.modal__content')!
   const backdrop = root.querySelector<HTMLElement>('.modal__backdrop')!
@@ -57,6 +60,8 @@ export function createBaseModal({
   }
 
   titleEl.textContent = title
+  titleEl.classList.add(`title--${size}`)
+  containerEl.classList.add(`modal__container--${size}`)
 
   const setContent = (content: HTMLElement | string) => {
     if (typeof content === 'string') {

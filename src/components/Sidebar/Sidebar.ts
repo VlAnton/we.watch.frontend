@@ -96,7 +96,7 @@ export function createSidebar(props: SidebarProps = {}) {
       if (!path) return
 
       for (const { instance, href } of tabs) {
-        const isActive = path === href || path.startsWith(`${href}/`)
+        const isActive = path === href || path.startsWith(href)
         instance.toggleActive(isActive)
       }
     })

@@ -11,12 +11,14 @@ import { renderMovieDetailsPage } from './pages/MovieDetailsPage/MovieDetailsPag
 import { renderMoviesPage } from './pages/MoviesPage/MoviesPage'
 import { renderRoomDetailsPage } from './pages/RoomDetailsPage/RoomDetailsPage'
 import { renderRoomsPage } from './pages/RoomsPage/RoomsPage'
+import { store } from './state/store'
 
 const app = document.getElementById('app')!
 
 export const router = new Router(app, () => {
   const modalEl = createConfirmModal({
     title: 'уверены что хотите выйти?',
+    size: store.isMobile ? 'm' : 'l',
     confirmText: 'выйти',
     onConfirm() {
       logoutUser()

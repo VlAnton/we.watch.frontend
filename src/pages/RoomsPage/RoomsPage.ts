@@ -3,6 +3,7 @@ import './RoomsPage.scss'
 import { getJoinedRoomsList, getRoomsList } from '@/api/rooms'
 import type { Room } from '@/api/rooms/types'
 import joinSvg from '@/assets/icons/join.svg?raw'
+import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
 import { createIconButton } from '@/components/IconButton/IconButton'
 import { createInputField } from '@/components/Input/Input'
@@ -140,13 +141,13 @@ export function renderRoomsPage(props: RoomsPageProps) {
 
   const selfTab = createTab({
     text: 'мои комнаты',
-    size: 'm',
+    size: store.isMobile ? 's' : 'm',
     href: '/rooms?my',
     type: 'button'
   })
   const joinedTab = createTab({
-    text: 'комнаты, в которых я участник',
-    size: 'm',
+    text: 'я участвую',
+    size: store.isMobile ? 's' : 'm',
     href: '/rooms?joined',
     type: 'button'
   })
@@ -212,11 +213,25 @@ export function renderRoomsPage(props: RoomsPageProps) {
     type: 'outlined',
     onClick: () => createModal.open()
   })
+  const createBtnIcon = createIconButton({
+    icon: plusSvg,
+    size: 'm',
+    type: 'outlined',
+    onClick: () => createModal.open()
+  })
   createBtn.classList.add('rooms-page__create-btn')
 
-  roomsListFiltersEl.appendChild(searchField.element)
-  roomsListFiltersEl.appendChild(joinRoomBtn.element)
-  roomsListFiltersEl.appendChild(createBtn)
+  const mobileEffect = effect(() => {
+    roomsListFiltersEl.innerHTML = ''
+    roomsListFiltersEl.appendChild(tabsEl)
+    roomsListFiltersEl.appendChild(searchField.element)
+    roomsListFiltersEl.appendChild(joinRoomBtn.element)
+    if (store.isMobile) {
+      roomsListFiltersEl.appendChild(createBtnIcon.element)
+    } else {
+      roomsListFiltersEl.appendChild(createBtn)
+    }
+  })
 
   if (props.isMocked) {
     renderList(MOCKED_ROOMS)
@@ -230,6 +245,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     }
     handleSearch.cancel()
     pathCleanup()
+    mobileEffect()
     tabs.forEach((tab) => tab.instance.cleanup())
   }
 

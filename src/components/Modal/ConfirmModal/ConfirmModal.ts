@@ -11,6 +11,7 @@ logoutModalTemplateEl.innerHTML = templateHtml
 interface ConfirmModalProps {
   title: string
   confirmText: string
+  size?: 'm' | 'l'
   onConfirm: () => void
 }
 
@@ -29,13 +30,14 @@ export function createConfirmModal(props: ConfirmModalProps) {
 
   const baseModalEl = createBaseModal({
     content: modalRoot,
+    size: props.size ?? 'm',
     closable: true,
     title: props.title
   })
 
   const declineBtn = createButton({
     text: 'Отменить',
-    size: 'l',
+    size: props.size ?? 'm',
     width: '100%',
     onClick: () => {
       baseModalEl.close()
@@ -43,7 +45,7 @@ export function createConfirmModal(props: ConfirmModalProps) {
   })
   const submitBtn = createButton({
     text: props.confirmText,
-    size: 'l',
+    size: props.size ?? 'm',
     type: 'secondary',
     width: '100%',
     onClick: () => {
