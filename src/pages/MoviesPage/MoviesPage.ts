@@ -66,7 +66,7 @@ export async function renderMoviesPage() {
     getMedia
   })
 
-  const baseSkeleton = createSkeleton({ height: '500px' })
+  const baseSkeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
 
   store.roomsWithMovies = await getUserRoomsWithMovies()
 
@@ -211,7 +211,6 @@ export async function renderMoviesPage() {
   )
   observer.observe(sentinelEl)
 
-  // Формируем ссылки табов с учётом базового пути (/movies или /rooms/:id/movies)
   const moviesTab = createTab({
     href: `${basePath}?movies`,
     size: store.isMobile ? 's' : 'm',
@@ -242,19 +241,13 @@ export async function renderMoviesPage() {
 
   let currentTabKey: string | null = null
 
-  // Единый эффект: переключает активный таб, обновляет state.getMedia и перезагружает каталог
   unsubs.push(
     effect(() => {
       const currentUrl = router.currentRoute
       if (!currentUrl) return
 
       const search = currentUrl.split('?')[1] ?? ''
-      const activeTab =
-        tabs.find((t) => search.split('&').includes(t.key)) ?? allTabConfig()
-
-      function allTabConfig() {
-        return tabs[2] // 'all' по умолчанию, если query-параметр не передан
-      }
+      const activeTab = tabs.find((t) => search.split('&').includes(t.key)) ?? tabs[2]
 
       tabs.forEach((tab) => {
         tab.instance.toggleActive(tab.key === activeTab.key)

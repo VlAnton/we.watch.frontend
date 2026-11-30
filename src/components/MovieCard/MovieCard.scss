@@ -2,7 +2,7 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 500px;
+  height: 550px;
   width: 100%;
   min-width: 0;
   gap: 20px;
@@ -67,5 +67,42 @@
     font-size: 25px;
     color: $text-secondary;
     text-transform: lowercase;
+  }
+
+  @include mobile {
+    flex-direction: row;
+    align-items: flex-start;
+    height: 105px;
+    padding: 16px;
+    gap: 12px;
+
+    &__img-container {
+      height: 100%;
+      width: 17%;
+      flex-grow: 0;
+    }
+
+    &__actions {
+      position: relative;
+      top: 0;
+      right: 0;
+    }
+
+    &__title {
+      flex: 1;
+      min-width: 0;
+      font-size: 20px;
+      line-height: 1.25;
+      color: $text-secondary;
+      text-transform: lowercase;
+
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 3;
+      line-clamp: 3;
+      overflow: hidden;
+      word-break: normal;
+      overflow-wrap: normal;
+    }
   }
 }

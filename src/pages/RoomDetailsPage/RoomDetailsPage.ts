@@ -3,6 +3,7 @@ import './RoomDetailsPage.scss'
 import { deleteRoom, getRoomDetails, leaveRoom } from '@/api/rooms'
 import deleteSvg from '@/assets/icons/close.svg?raw'
 import leaveSvg from '@/assets/icons/leave.svg?raw'
+import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
 import { createIconButton } from '@/components/IconButton/IconButton'
 import { createInputField } from '@/components/Input/Input'
@@ -31,7 +32,6 @@ export async function renderRoomDetailsPage() {
       pageEmptyEl.style.display = 'none'
       const fragment = document.createDocumentFragment()
       roomWatchlist.forEach((movie) => {
-        console.log(movie.mediaType)
         const movieCard = createMovieCard({
           ...movie,
           deleteOnly: true,
@@ -124,7 +124,7 @@ export async function renderRoomDetailsPage() {
 
   pageHeaderEl.appendChild(leaveBtn.element)
 
-  const skeleton = createSkeleton({ height: '500px' })
+  const skeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
 
   const handleSearch = debounce((query: string) => {
     setWatchList(query)
@@ -152,13 +152,30 @@ export async function renderRoomDetailsPage() {
     text: 'добавить фильм',
     size: 'm',
     type: 'outlined',
-    width: '170px',
+    icon: plusSvg,
+    onClick: () => {
+      router.navigate(`/rooms/${roomId}/movies`)
+    }
+  })
+  const toMoviesCatalogIconBtn = createIconButton({
+    size: 'm',
+    type: 'outlined',
+    icon: plusSvg,
     onClick: () => {
       router.navigate(`/rooms/${roomId}/movies`)
     }
   })
   pageFiltersEl.appendChild(searchField.element)
-  pageFiltersEl.appendChild(toMoviesCatalogBtn)
+
+  unsubs.push(
+    effect(() => {
+      if (store.isMobile) {
+        pageFiltersEl.appendChild(toMoviesCatalogIconBtn.element)
+      } else {
+        pageFiltersEl.appendChild(toMoviesCatalogBtn)
+      }
+    })
+  )
 
   try {
     await setWatchList()

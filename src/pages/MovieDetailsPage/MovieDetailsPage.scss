@@ -143,8 +143,10 @@
     &--mobile {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 8px;
       margin-bottom: 16px;
+      flex-wrap: wrap;
     }
 
     @include tablet {

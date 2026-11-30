@@ -77,7 +77,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     roomsListEl.innerHTML = ''
     const fragment = document.createDocumentFragment()
     for (let i = 0; i < count; i++) {
-      fragment.appendChild(createSkeleton({ height: '135px' }))
+      fragment.appendChild(createSkeleton({ height: store.isMobile ? '106px' : '500px' }))
     }
     roomsListEl.appendChild(fragment)
   }

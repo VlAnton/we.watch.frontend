@@ -8,6 +8,7 @@ import plusIconSvg from '@/assets/icons/plus.svg?raw'
 import { router } from '@/main'
 import { effect } from '@/state/reactivity'
 import { store } from '@/state/store'
+import { applySmartTitleClamp } from '@/utils/clamp'
 
 import { createContextMenu } from '../ContextMenu/ContextMenu'
 import { createIconButton } from '../IconButton/IconButton'
@@ -46,6 +47,7 @@ export function createMovieCard(props: MovieCardProps) {
 
   cardTitle.textContent = props.title
   cardTitle.title = props.title
+  applySmartTitleClamp(cardTitle, props.title)
 
   const posterElement = createPoster({
     posterPath: props.posterPath,
