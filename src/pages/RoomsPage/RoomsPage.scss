@@ -30,6 +30,11 @@
     width: fit-content;
     display: flex;
     gap: 16px;
+
+    @include mobile {
+      width: 100%;
+      gap: 12px;
+    }
   }
 
   &__search-field {

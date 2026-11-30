@@ -23,6 +23,10 @@ export const router = new Router(app, () => {
     onConfirm() {
       logoutUser()
         .then(() => {
+          store.user = null
+          store.roomsWithMovies = []
+          store.rooms = []
+          modalEl.close()
           router.navigate('/auth')
         })
         .catch((err) => {

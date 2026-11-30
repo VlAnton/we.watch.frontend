@@ -2,12 +2,12 @@ import './BaseModal.scss'
 
 import closeSvg from '@/assets/icons/close.svg?raw'
 import { createIconButton } from '@/components/IconButton/IconButton'
+import { store } from '@/state/store'
 
 import baseModalTemplate from './BaseModal.html?raw'
 
 export interface BaseModalProps {
   title: string
-  size?: 'm' | 'l'
   content?: HTMLElement | string
   closable?: boolean
   onClose?: () => void
@@ -30,7 +30,6 @@ export function createBaseModal({
   title = '',
   content = '',
   closable = true,
-  size = 'm',
   onClose,
   onOpen
 }: BaseModalProps): BaseModalInstance {
@@ -60,8 +59,8 @@ export function createBaseModal({
   }
 
   titleEl.textContent = title
-  titleEl.classList.add(`title--${size}`)
-  containerEl.classList.add(`modal__container--${size}`)
+  titleEl.classList.add(`modal__title--${store.isMobile ? 'm' : 'l'}`)
+  containerEl.classList.add(`modal__container--${store.isMobile ? 'm' : 'l'}`)
 
   const setContent = (content: HTMLElement | string) => {
     if (typeof content === 'string') {

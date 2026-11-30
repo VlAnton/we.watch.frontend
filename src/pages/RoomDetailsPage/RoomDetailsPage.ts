@@ -31,6 +31,7 @@ export async function renderRoomDetailsPage() {
       pageEmptyEl.style.display = 'none'
       const fragment = document.createDocumentFragment()
       roomWatchlist.forEach((movie) => {
+        console.log(movie.mediaType)
         const movieCard = createMovieCard({
           ...movie,
           deleteOnly: true,

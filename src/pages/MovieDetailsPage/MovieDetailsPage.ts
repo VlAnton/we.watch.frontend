@@ -4,7 +4,9 @@ import { getTMDBMovieDetails } from '@/api/films'
 import {
   addToWatchlist,
   getRoomDetails,
+  getRoomMediaRatings,
   getUserRoomsWithMovies,
+  rateMediaInRoom,
   removeFromWatchlist
 } from '@/api/rooms'
 import type { RoomWithMovies } from '@/api/rooms/types'
@@ -14,6 +16,7 @@ import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
 import { createContextMenu } from '@/components/ContextMenu/ContextMenu'
 import { createPoster } from '@/components/Image/Image'
+import { createRatingPicker } from '@/components/RatingPicker/RatingPicker'
 import { toast } from '@/components/Toast/Toast'
 import { router } from '@/main'
 import { store } from '@/state/store'
@@ -171,7 +174,12 @@ export async function renderMovieDetailsPage() {
     castEl.appendChild(fragment)
   }
 
-  function setRating(rating: number, votes: number) {
+  async function setRating(
+    rating: number,
+    votes: number,
+    movieId: number,
+    mediaType: 'movie' | 'tv'
+  ) {
     let ratingRoot
     if (store.isMobile) {
       ratingRoot = ratingMobileEl
@@ -188,6 +196,43 @@ export async function renderMovieDetailsPage() {
     votesEl.classList.add('movie-details-page__votes')
     votesEl.textContent = `${votes} оценок`
     ratingRoot.appendChild(votesEl)
+
+    const roomId = parseInt(router.params.roomId, 10)
+    if (!roomId) {
+      return
+    }
+    try {
+      const { ratings } = await getRoomMediaRatings(roomId, movieId, mediaType)
+      if (!ratings) {
+        return
+      }
+      const myCurrentRating = ratings.find(
+        (rating) => rating.userId === store.user?.id
+      )?.rating
+
+      const starRating = createRatingPicker({
+        initialRating: myCurrentRating ?? 0,
+        async onChange(rating) {
+          starRating.setDisabled(true)
+          try {
+            await rateMediaInRoom(roomId, {
+              movieId,
+              mediaType,
+              rating
+            })
+            toast.success(`Вы поставили оценку ${rating} из 10`)
+          } catch {
+            toast.error('Не удалось сохранить оценку')
+          } finally {
+            starRating.setDisabled(false)
+          }
+        }
+      })
+
+      ratingRoot.appendChild(starRating.element)
+    } catch (err) {
+      console.error(err)
+    }
   }
 
   function setMovieInfo(movieDetails: TMDBMediaDetails['data']) {
@@ -256,7 +301,12 @@ export async function renderMovieDetailsPage() {
     pageOriginalTitleEl.textContent = movieDetails.originalTitle
     posterContainerEl.appendChild(posterEl)
     setCast(movieDetails.cast)
-    setRating(movieDetails.rating, movieDetails.votes)
+    setRating(
+      movieDetails.rating,
+      movieDetails.votes,
+      movieDetails.movieId,
+      movieDetails.mediaType
+    )
     setMovieInfo(movieDetails)
   } catch (err: unknown) {
     toast.error(err instanceof Error ? err.message : 'ошибка сети', {

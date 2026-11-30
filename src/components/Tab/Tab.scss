@@ -49,6 +49,7 @@
     }
 
     @include mobile {
+      justify-content: flex-start;
       &::after {
         bottom: -4px;
       }

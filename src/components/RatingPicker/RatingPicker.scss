@@ -1,0 +1,74 @@
+.star-rating {
+  user-select: none;
+
+  &__stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__star {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+
+    color: $border;
+
+    transition:
+      transform 0.15s ease,
+      color 0.15s ease;
+
+    svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+
+      polygon {
+        fill: transparent;
+        stroke: currentColor;
+        stroke-width: 2;
+        transition:
+          fill 0.15s ease,
+          stroke 0.15s ease;
+      }
+    }
+
+    &:hover {
+      transform: scale(1.15);
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+
+    &:disabled {
+      cursor: not-allowed;
+      opacity: 0.6;
+      transform: none;
+    }
+
+    &--hovered {
+      color: $text-yellow;
+
+      svg polygon {
+        fill: rgba($text-yellow, 0.45);
+      }
+    }
+
+    // При нажатии (выбранные звезды от 1-й до выбранной)
+    &--filled {
+      color: $text-yellow;
+
+      svg polygon {
+        fill: #{$text-yellow};
+      }
+    }
+  }
+}

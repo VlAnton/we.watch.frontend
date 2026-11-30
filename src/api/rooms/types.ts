@@ -52,3 +52,21 @@ export interface RoomAddMediaItem {
   success: boolean
   item: MediaItem
 }
+
+export interface RoomMemberRating {
+  userId: number
+  username: string
+  rating: number
+  updatedAt?: string
+}
+
+export interface MediaRatingsResponse {
+  average: number | null
+  ratings: RoomMemberRating[]
+}
+
+export interface RateMediaPayload {
+  movieId: number
+  mediaType?: 'movie' | 'tv'
+  rating: number
+}

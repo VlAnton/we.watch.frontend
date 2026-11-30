@@ -2,6 +2,7 @@ import './AuthModal.scss'
 
 import { loginUser, registerUser, User } from '@/api/auth'
 import { createInputField, InputFieldInstance } from '@/components/Input/Input'
+import { store } from '@/state/store'
 
 import { createBaseModal } from '../BaseModal/BaseModal'
 import templateHtml from './AuthModal.html?raw'
@@ -170,6 +171,7 @@ export function createAuthModal(props: AuthPageProps) {
       let result
       if (currentMode === 'login') {
         result = await loginUser({ email: emailVal, password: passwordVal })
+        store.user = result.user
       } else {
         result = await registerUser({
           username: usernameVal,

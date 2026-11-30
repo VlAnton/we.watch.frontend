@@ -30,7 +30,6 @@ export function createConfirmModal(props: ConfirmModalProps) {
 
   const baseModalEl = createBaseModal({
     content: modalRoot,
-    size: props.size ?? 'm',
     closable: true,
     title: props.title
   })

@@ -1,9 +1,12 @@
 import { apiFetch } from '../client'
 import { MediaItem } from '../types'
 import {
+  MediaRatingsResponse,
+  RateMediaPayload,
   Room,
   RoomAddMediaItem,
   RoomDetailsResponse,
+  RoomMemberRating,
   RoomPayload,
   RoomsDeleteResponse,
   RoomsGetResponse,
@@ -105,4 +108,28 @@ export function removeFromWatchlist(roomId: number, movieId: number) {
   return apiFetch<RoomsDeleteResponse>(`/api/rooms/${roomId}/watchlist/${movieId}`, {
     method: 'DELETE'
   })
+}
+
+export function rateMediaInRoom(roomId: number, payload: RateMediaPayload) {
+  return apiFetch<MediaRatingsResponse>(`/api/rooms/${roomId}/ratings`, {
+    method: 'POST',
+    body: JSON.stringify(payload)
+  })
+}
+
+export function getRoomMediaRatings(
+  roomId: number,
+  movieId: number,
+  mediaType: 'movie' | 'tv' = 'movie'
+) {
+  const params = new URLSearchParams({ mediaType })
+  return apiFetch<MediaRatingsResponse>(
+    `/api/rooms/${roomId}/ratings/${movieId}?${params.toString()}`
+  )
+}
+
+export function getAllRoomRatings(roomId: number) {
+  return apiFetch<{
+    ratings: Array<RoomMemberRating & { movieId: number; mediaType: 'movie' | 'tv' }>
+  }>(`/api/rooms/${roomId}/ratings`)
 }

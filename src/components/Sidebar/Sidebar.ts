@@ -5,6 +5,7 @@ import logoutSvg from '@/assets/icons/logout.svg?raw'
 import movieSvg from '@/assets/icons/movie.svg?raw'
 import roomsSvg from '@/assets/icons/rooms.svg?raw'
 import { effect, reactive } from '@/state/reactivity'
+import { store } from '@/state/store'
 
 import { createIconButton } from '../IconButton/IconButton'
 import { createTab } from '../Tab/Tab'
@@ -41,7 +42,7 @@ export function createSidebar(props: SidebarProps = {}) {
     text: 'комнаты',
     href: '/rooms',
     size: 's',
-    width: 'fit-content',
+    width: store.isMobile ? '100%' : 'fit-content',
     icon: roomsSvg,
     showText: state.opened
   })
@@ -49,7 +50,7 @@ export function createSidebar(props: SidebarProps = {}) {
     text: 'фильмы',
     href: '/movies',
     size: 's',
-    width: 'fit-content',
+    width: store.isMobile ? '100%' : 'fit-content',
     icon: movieSvg,
     showText: state.opened
   })
