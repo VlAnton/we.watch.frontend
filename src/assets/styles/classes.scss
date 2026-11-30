@@ -55,8 +55,8 @@ $header-height: 64px;
 
   &__breadcrumb {
     position: relative;
-    display: flex;
-    align-items: center;
+    display: block;
+    text-align: center;
     gap: 4px;
     text-transform: lowercase;
 
@@ -67,7 +67,14 @@ $header-height: 64px;
     &::before {
       content: '<';
       color: $text-primary;
-      padding: 4px;
+      margin-right: 4px;
+    }
+
+    @include mobile {
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 }

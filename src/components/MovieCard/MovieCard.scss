@@ -3,6 +3,8 @@
   display: flex;
   flex-direction: column;
   height: 500px;
+  width: 100%;
+  min-width: 0;
   gap: 20px;
   align-items: center;
   padding: 32px 32px 40px;
@@ -42,6 +44,16 @@
     &:hover {
       box-shadow: 0 5px 24px -2px rgba(205, 74, 188, 0.7);
       border-color: transparent;
+    }
+
+    @include mobile {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    @include tablet {
+      visibility: visible;
+      opacity: 1;
     }
   }
 

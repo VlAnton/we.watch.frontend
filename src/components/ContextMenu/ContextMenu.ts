@@ -1,6 +1,7 @@
 import './ContextMenu.scss'
 
 import { effect, reactive } from '@/state/reactivity'
+import { store } from '@/state/store'
 
 interface ContextMenuProps<T> {
   renderItem?: (item: T) => HTMLElement
@@ -16,25 +17,67 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     items: [] as T[]
   })
 
-  const toggleEffect = effect(() => {
-    contextMenu.style.display = state.opened ? 'flex' : 'none'
-  })
+  function updatePosition() {
+    contextMenu.classList.remove(
+      'context-menu--align-right',
+      'context-menu--align-top',
+      'context-menu--mobile'
+    )
 
-  const setItemsEffect = effect(() => {
-    contextMenu.innerHTML = ''
-    const fragment = document.createDocumentFragment()
+    if (store.isMobile) {
+      contextMenu.classList.add('context-menu--mobile')
+    }
 
-    state.items.forEach((item) => {
-      if (!props.renderItem) {
-        return
+    const rect = contextMenu.getBoundingClientRect()
+    const viewportPadding = 16
+
+    if (rect.right > window.innerWidth - viewportPadding) {
+      contextMenu.classList.add('context-menu--align-right')
+    }
+
+    if (rect.bottom > window.innerHeight - viewportPadding) {
+      contextMenu.classList.add('context-menu--align-top')
+    }
+  }
+
+  const unsubs: Array<() => void> = []
+
+  unsubs.push(
+    effect(() => {
+      contextMenu.style.display = state.opened ? 'flex' : 'none'
+
+      if (state.opened) {
+        updatePosition()
       }
-      const itemEl = props.renderItem(item)
-
-      fragment.appendChild(itemEl)
     })
+  )
 
-    contextMenu.appendChild(fragment)
-  })
+  unsubs.push(
+    effect(() => {
+      void store.isMobile
+      if (state.opened) {
+        updatePosition()
+      }
+    })
+  )
+
+  unsubs.push(
+    effect(() => {
+      contextMenu.innerHTML = ''
+      const fragment = document.createDocumentFragment()
+
+      state.items.forEach((item) => {
+        if (!props.renderItem) return
+        fragment.appendChild(props.renderItem(item))
+      })
+
+      contextMenu.appendChild(fragment)
+
+      if (state.opened) {
+        updatePosition()
+      }
+    })
+  )
 
   if (props.onSelect) {
     contextMenu.addEventListener('click', props.onSelect)
@@ -52,8 +95,7 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
       state.opened = false
     },
     cleanup() {
-      toggleEffect()
-      setItemsEffect()
+      unsubs.forEach((unsub) => unsub())
     }
   }
 }

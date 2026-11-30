@@ -59,6 +59,9 @@ export async function renderMovieDetailsPage() {
   const ratingEl = pageRoot.querySelector<HTMLElement>(
     '.movie-details-page__rating-container'
   )!
+  const ratingMobileEl = pageRoot.querySelector<HTMLElement>(
+    '.movie-details-page__rating-container--mobile'
+  )!
   const castEl = pageRoot.querySelector<HTMLElement>('.movie-details-page__cast')!
   const breadcrumbsEl = pageRoot.querySelector<HTMLElement>('.breadcrumbs')!
 
@@ -169,15 +172,22 @@ export async function renderMovieDetailsPage() {
   }
 
   function setRating(rating: number, votes: number) {
+    let ratingRoot
+    if (store.isMobile) {
+      ratingRoot = ratingMobileEl
+    } else {
+      ratingRoot = ratingEl
+    }
     const ratingTextEl = document.createElement('h3')
     ratingTextEl.classList.add('movie-details-page__rating')
+    ratingTextEl.classList.toggle('movie-details-page__rating--mobile', store.isMobile)
     ratingTextEl.textContent = Number(rating.toString()).toFixed(1)
-    ratingEl.appendChild(ratingTextEl)
+    ratingRoot.appendChild(ratingTextEl)
 
     const votesEl = document.createElement('p')
     votesEl.classList.add('movie-details-page__votes')
     votesEl.textContent = `${votes} оценок`
-    ratingEl.appendChild(votesEl)
+    ratingRoot.appendChild(votesEl)
   }
 
   function setMovieInfo(movieDetails: TMDBMediaDetails['data']) {

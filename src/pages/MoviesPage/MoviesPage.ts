@@ -214,24 +214,24 @@ export async function renderMoviesPage() {
   // Формируем ссылки табов с учётом базового пути (/movies или /rooms/:id/movies)
   const moviesTab = createTab({
     href: `${basePath}?movies`,
-    size: 'm',
+    size: store.isMobile ? 's' : 'm',
     type: 'button',
     text: 'фильмы',
-    width: '100px'
+    width: store.isMobile ? 'fit-content' : '100px'
   })
   const tvTab = createTab({
     href: `${basePath}?tv`,
-    size: 'm',
+    size: store.isMobile ? 's' : 'm',
     type: 'button',
     text: 'сериалы',
-    width: '100px'
+    width: store.isMobile ? 'fit-content' : '100px'
   })
   const allTab = createTab({
     href: `${basePath}?all`,
-    size: 'm',
+    size: store.isMobile ? 's' : 'm',
     type: 'button',
     text: 'всё',
-    width: '100px'
+    width: store.isMobile ? 'fit-content' : '100px'
   })
 
   const tabs = [
