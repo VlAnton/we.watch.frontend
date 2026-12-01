@@ -127,6 +127,47 @@
     }
   }
 
+  &__friends-ratings {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+
+    &-item {
+      width: 50%;
+      border-bottom: 1px solid $border;
+      padding: 0 8px 4px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+
+      &-name {
+        flex-grow: 1;
+        font-size: 14px;
+        color: $text-grey;
+        margin: 0;
+      }
+
+      &-rate {
+        width: 25px;
+        margin: 0;
+        font-weight: 900;
+        font-size: 12px;
+        color: $text-tertiary;
+        padding: 5px 4px 2px 4px;
+        background-color: $background-green;
+
+        width: 25px;
+        height: 25px;
+        border-radius: 50%;
+      }
+    }
+
+    @include mobile {
+      align-items: center;
+    }
+  }
+
   &__additional-data {
     text-transform: lowercase;
     display: flex;
@@ -139,6 +180,14 @@
     display: flex;
     flex-direction: column;
     gap: 8px;
+
+    &-inner {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      align-items: center;
+      justify-content: center;
+    }
 
     &--mobile {
       display: flex;
@@ -167,7 +216,7 @@
   &__rating {
     font-size: 32px;
     font-weight: 900;
-    color: #00bd00;
+    color: $background-green;
     margin: 0;
 
     @include tablet {

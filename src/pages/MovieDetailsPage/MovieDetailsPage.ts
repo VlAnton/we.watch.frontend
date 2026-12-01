@@ -3,13 +3,14 @@ import './MovieDetailsPage.scss'
 import { getTMDBMovieDetails } from '@/api/films'
 import {
   addToWatchlist,
+  deleteMediaRatingInRoom,
   getRoomDetails,
   getRoomMediaRatings,
   getUserRoomsWithMovies,
   rateMediaInRoom,
   removeFromWatchlist
 } from '@/api/rooms'
-import type { RoomWithMovies } from '@/api/rooms/types'
+import type { RoomMemberRating, RoomWithMovies } from '@/api/rooms/types'
 import { getTMDBTvShowDetails } from '@/api/tv'
 import { MediaItem, TMDBCastItem, TMDBMediaDetails } from '@/api/types'
 import plusSvg from '@/assets/icons/plus.svg?raw'
@@ -62,6 +63,9 @@ export async function renderMovieDetailsPage() {
   const ratingEl = pageRoot.querySelector<HTMLElement>(
     '.movie-details-page__rating-container'
   )!
+  const friendsEl = pageRoot.querySelector<HTMLElement>(
+    '.movie-details-page__friends-ratings'
+  )!
   const ratingMobileEl = pageRoot.querySelector<HTMLElement>(
     '.movie-details-page__rating-container--mobile'
   )!
@@ -79,6 +83,7 @@ export async function renderMovieDetailsPage() {
 
   function setMovieActions(movie: MediaItem) {
     const contextMenu = createContextMenu({
+      width: '100%',
       renderItem(room: RoomWithMovies) {
         const inRoom = room.watchlist.some((m) => m.movieId === movie.movieId)
         const itemEl = document.createElement('div')
@@ -174,6 +179,39 @@ export async function renderMovieDetailsPage() {
     castEl.appendChild(fragment)
   }
 
+  function handleNoneRating() {
+    const friendsTitle = friendsEl.previousElementSibling as HTMLElement
+    friendsEl.style.display = 'none'
+    if (friendsTitle && friendsTitle?.matches('.movie-details-page__info-header')) {
+      friendsTitle.style.display = 'none'
+    }
+  }
+
+  function setFriendsRatings(friendsRatings: RoomMemberRating[]) {
+    if (!friendsRatings.length) {
+      handleNoneRating()
+      return
+    }
+    const fragment = document.createDocumentFragment()
+    friendsRatings.forEach((rating) => {
+      const friendNameItemEl = document.createElement('div')
+      friendNameItemEl.classList.add('movie-details-page__friends-ratings-item')
+
+      const friendNameEl = document.createElement('p')
+      friendNameEl.classList.add('movie-details-page__friends-ratings-item-name')
+      friendNameEl.textContent = rating.username
+
+      const friendRateEl = document.createElement('p')
+      friendRateEl.classList.add('movie-details-page__friends-ratings-item-rate')
+      friendRateEl.textContent = rating.rating.toFixed(1)
+
+      friendNameItemEl.appendChild(friendNameEl)
+      friendNameItemEl.appendChild(friendRateEl)
+      fragment.appendChild(friendNameItemEl)
+    })
+    friendsEl.appendChild(fragment)
+  }
+
   async function setRating(
     rating: number,
     votes: number,
@@ -181,24 +219,36 @@ export async function renderMovieDetailsPage() {
     mediaType: 'movie' | 'tv'
   ) {
     let ratingRoot
+    let ratingInnerContainer
     if (store.isMobile) {
       ratingRoot = ratingMobileEl
+      ratingInnerContainer = document.createElement('div')
+      ratingInnerContainer.classList.add('movie-details-page__rating-container-inner')
     } else {
       ratingRoot = ratingEl
     }
+
     const ratingTextEl = document.createElement('h3')
     ratingTextEl.classList.add('movie-details-page__rating')
     ratingTextEl.classList.toggle('movie-details-page__rating--mobile', store.isMobile)
     ratingTextEl.textContent = Number(rating.toString()).toFixed(1)
-    ratingRoot.appendChild(ratingTextEl)
+    ratingInnerContainer?.appendChild(ratingTextEl)
 
     const votesEl = document.createElement('p')
     votesEl.classList.add('movie-details-page__votes')
     votesEl.textContent = `${votes} оценок`
-    ratingRoot.appendChild(votesEl)
+    ratingInnerContainer?.appendChild(votesEl)
+
+    if (ratingInnerContainer) {
+      ratingRoot.appendChild(ratingInnerContainer)
+    } else {
+      ratingRoot.appendChild(ratingTextEl)
+      ratingRoot.appendChild(votesEl)
+    }
 
     const roomId = parseInt(router.params.roomId, 10)
     if (!roomId) {
+      handleNoneRating()
       return
     }
     try {
@@ -209,20 +259,23 @@ export async function renderMovieDetailsPage() {
       const myCurrentRating = ratings.find(
         (rating) => rating.userId === store.user?.id
       )?.rating
+      const friendsRatings = ratings.filter((rating) => rating.userId !== store.user?.id)
+      setFriendsRatings(friendsRatings)
 
       const starRating = createRatingPicker({
         initialRating: myCurrentRating ?? 0,
         async onChange(rating) {
           starRating.setDisabled(true)
           try {
-            await rateMediaInRoom(roomId, {
-              movieId,
-              mediaType,
-              rating
-            })
-            toast.success(`Вы поставили оценку ${rating} из 10`)
+            if (rating === 0) {
+              await deleteMediaRatingInRoom(roomId, movieId, mediaType)
+              toast.success('Оценка удалена')
+            } else {
+              await rateMediaInRoom(roomId, { movieId, mediaType, rating })
+              toast.success(`Оценка ${rating} из 10 сохранена`)
+            }
           } catch {
-            toast.error('Не удалось сохранить оценку')
+            toast.error('Не удалось обновить оценку')
           } finally {
             starRating.setDisabled(false)
           }

@@ -157,12 +157,13 @@ export async function renderMoviesPage() {
         return
       }
 
-      const currentRoom = store.rooms.find((r) => r.id === currentRoomId)
+      const currentRoom = store.roomsWithMovies.find((r) => r.id === currentRoomId)
       pageTitleEl.textContent = currentRoom
         ? `поиск фильмов для комнаты «${currentRoom.name.toLowerCase()}»`
         : 'поиск фильмов'
 
       breadcrumbsEl.style.display = 'flex'
+
       router.setBreadcrumbs(breadcrumbsEl, currentRoom?.name)
       setCurrentBreadcrumb(breadcrumbsEl, 'каталог фильмов')
     })

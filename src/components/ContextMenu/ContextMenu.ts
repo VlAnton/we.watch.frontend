@@ -4,6 +4,7 @@ import { effect, reactive } from '@/state/reactivity'
 import { store } from '@/state/store'
 
 interface ContextMenuProps<T> {
+  width?: string
   renderItem?: (item: T) => HTMLElement
   onSelect?: (event: MouseEvent) => void | Promise<void>
 }
@@ -26,6 +27,10 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
 
     if (store.isMobile) {
       contextMenu.classList.add('context-menu--mobile')
+    }
+
+    if (props.width) {
+      contextMenu.style.width = '100%'
     }
 
     const rect = contextMenu.getBoundingClientRect()

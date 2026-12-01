@@ -1,7 +1,7 @@
 $header-height: 64px;
 
 .page {
-  padding: 24px 40px;
+  padding: 24px 40px 40px;
   max-width: min(1920px, 100%);
   width: 100%;
   min-height: calc(100vh - $header-height);

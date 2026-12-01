@@ -1,4 +1,7 @@
-.star-rating {
+.rating-picker {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
   user-select: none;
 
   &__stars {
@@ -17,12 +20,15 @@
     border: none;
     background: transparent;
     cursor: pointer;
-
     color: $border;
-
     transition:
       transform 0.15s ease,
       color 0.15s ease;
+
+    @include mobile {
+      width: 24px;
+      height: 24px;
+    }
 
     svg {
       width: 100%;
@@ -62,7 +68,14 @@
       }
     }
 
-    // При нажатии (выбранные звезды от 1-й до выбранной)
+    &--dimmed {
+      color: rgba($text-yellow, 0.35);
+
+      svg polygon {
+        fill: rgba($text-yellow, 0.2);
+      }
+    }
+
     &--filled {
       color: $text-yellow;
 

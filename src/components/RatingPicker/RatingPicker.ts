@@ -5,14 +5,14 @@ import { parseSvg } from '@/utils/svg'
 
 import templateHtml from './RatingPicker.html?raw'
 
-export interface StarRatingProps {
-  initialRating?: number
-  maxStars?: number
+export interface RatingPickerProps {
+  initialRating?: number // Текущая оценка (0 — не оценено)
+  maxStars?: number // По умолчанию 10
   disabled?: boolean
-  onChange?: (rating: number) => void | Promise<void>
+  onChange?: (rating: number) => void | Promise<void> // 0 означает удаление оценки
 }
 
-export interface StarRatingInstance {
+export interface RatingPickerInstance {
   element: HTMLElement
   setRating: (rating: number) => void
   getRating: () => number
@@ -27,7 +27,7 @@ export function createRatingPicker({
   maxStars = 10,
   disabled = false,
   onChange
-}: StarRatingProps = {}): StarRatingInstance {
+}: RatingPickerProps = {}): RatingPickerInstance {
   const root = templateEl.content.firstElementChild!.cloneNode(true) as HTMLElement
   const starsContainer = root.querySelector<HTMLElement>('.star-rating__stars')!
 
@@ -38,16 +38,33 @@ export function createRatingPicker({
   const starButtons: HTMLButtonElement[] = []
 
   function renderStars() {
+    const isHovering = !isDisabled && hoveredRating > 0
+
     starButtons.forEach((btn, index) => {
       const starValue = index + 1
       btn.disabled = isDisabled
 
-      const isFilled = starValue <= currentRating
-      const isHovered =
-        !isDisabled && hoveredRating > 0 && starValue <= hoveredRating && !isFilled
+      let isFilled = false
+      let isHovered = false
+      let isDimmed = false
 
-      btn.classList.toggle('star-rating__star--filled', isFilled)
-      btn.classList.toggle('star-rating__star--hovered', isHovered)
+      if (isHovering) {
+        if (starValue <= hoveredRating) {
+          if (starValue <= currentRating) {
+            isFilled = true
+          } else {
+            isHovered = true
+          }
+        } else if (starValue <= currentRating) {
+          isDimmed = true
+        }
+      } else {
+        isFilled = starValue <= currentRating
+      }
+
+      btn.classList.toggle('rating-picker__star--filled', isFilled)
+      btn.classList.toggle('rating-picker__star--hovered', isHovered)
+      btn.classList.toggle('rating-picker__star--dimmed', isDimmed)
       btn.setAttribute('aria-checked', String(starValue === currentRating))
     })
   }
@@ -57,13 +74,12 @@ export function createRatingPicker({
   for (let i = 1; i <= maxStars; i++) {
     const btn = document.createElement('button')
     btn.type = 'button'
-    btn.className = 'star-rating__star'
+    btn.className = 'rating-picker__star'
     btn.setAttribute('role', 'radio')
     btn.setAttribute('aria-label', `Оценка ${i} из ${maxStars}`)
     btn.dataset.value = String(i)
 
-    const svgNode = parseSvg(starSvg)
-    btn.appendChild(svgNode)
+    btn.appendChild(parseSvg(starSvg))
 
     btn.addEventListener('mouseenter', () => {
       if (isDisabled) return
@@ -73,7 +89,9 @@ export function createRatingPicker({
 
     btn.addEventListener('click', async () => {
       if (isDisabled) return
-      currentRating = i
+
+      const nextRating = i === currentRating ? 0 : i
+      currentRating = nextRating
       hoveredRating = 0
       renderStars()
 

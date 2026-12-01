@@ -133,3 +133,15 @@ export function getAllRoomRatings(roomId: number) {
     ratings: Array<RoomMemberRating & { movieId: number; mediaType: 'movie' | 'tv' }>
   }>(`/api/rooms/${roomId}/ratings`)
 }
+
+export function deleteMediaRatingInRoom(
+  roomId: number,
+  movieId: number,
+  mediaType: 'movie' | 'tv' = 'movie'
+) {
+  const params = new URLSearchParams({ mediaType })
+  return apiFetch<MediaRatingsResponse>(
+    `/api/rooms/${roomId}/ratings/${movieId}?${params.toString()}`,
+    { method: 'DELETE' }
+  )
+}
