@@ -1,3 +1,5 @@
+import { config } from '@/config'
+
 import { HttpError } from '../error'
 import { ApiErrorResponse } from './types'
 
@@ -6,9 +8,10 @@ export async function apiFetch<T>(
   options: RequestInit = {}
 ): Promise<T> {
   let response: Response
+  const url = `${config.apiBaseUrl}${endpoint}`
 
   try {
-    response = await fetch(endpoint, {
+    response = await fetch(url, {
       ...options,
       headers: {
         ...options.headers
