@@ -1,8 +1,9 @@
 .rooms-page {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-
+  &__body {
+    display: flex;
+    gap: 24px;
+    flex-direction: column;
+  }
   &__filters {
     display: grid;
     grid-template-columns: 1fr 40px 160px;
@@ -68,8 +69,6 @@
     align-items: center;
     justify-content: center;
     gap: 40px;
-
-    margin-top: -40px;
 
     &-text {
       font-size: 20px;
