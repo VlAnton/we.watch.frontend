@@ -210,7 +210,7 @@ export class Router {
       try {
         await getMe()
       } catch {
-        this.navigate('/auth')
+        window.dispatchEvent(new CustomEvent('auth:unauthorized'))
         return
       }
     }
