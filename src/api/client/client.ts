@@ -8,7 +8,9 @@ export async function apiFetch<T>(
   options: RequestInit = {}
 ): Promise<T> {
   let response: Response
-  const url = `${config.apiBaseUrl}${endpoint}`
+  const baseUrl = config.apiBaseUrl.replace(/\/+$/, '')
+  const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`
+  const url = `${baseUrl}${cleanEndpoint}`
 
   try {
     response = await fetch(url, {

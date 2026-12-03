@@ -29,6 +29,7 @@ export class Router {
   private currentCleanup: CleanupFn | null = null
   private activeParams: Record<string, string> = {}
   private previousPath: string | null = null
+  private navigationId = 0
 
   private mainLayout: MainLayoutInstance
   private mobileLayout: MobileLayoutInstance
@@ -180,6 +181,7 @@ export class Router {
   }
 
   private async handleRoute(fullUrl: string): Promise<void> {
+    const currentNavId = ++this.navigationId
     const [pathname, search = ''] = fullUrl.split('?')
     const cleanPath = pathname || '/'
 
@@ -196,6 +198,7 @@ export class Router {
     }
 
     const root = await this.rootElement
+    if (currentNavId !== this.navigationId) return
 
     if (!matchedRoute) {
       this.activeParams = {}
@@ -210,10 +213,14 @@ export class Router {
       try {
         await getMe()
       } catch {
-        window.dispatchEvent(new CustomEvent('auth:unauthorized'))
+        if (currentNavId === this.navigationId) {
+          window.dispatchEvent(new CustomEvent('auth:unauthorized'))
+        }
         return
       }
     }
+
+    if (currentNavId !== this.navigationId) return
 
     if (this.state.currentPath && this.state.currentPath !== fullUrl) {
       this.previousPath = this.state.currentPath
@@ -234,6 +241,8 @@ export class Router {
 
     const searchParams = new URLSearchParams(search)
     const result = await matchedRoute.render({ params, query: searchParams })
+
+    if (currentNavId !== this.navigationId) return
 
     const pageElement = result instanceof HTMLElement ? result : result.element
 

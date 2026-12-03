@@ -31,5 +31,11 @@ export function renderAuthPage() {
   pageRoot.appendChild(authModalEl.element)
   authModalEl.open()
 
-  return pageRoot
+  return {
+    element: pageRoot,
+    cleanup: () => {
+      mockedRoomsPage.cleanup?.()
+      authModalEl.close()
+    }
+  }
 }

@@ -103,7 +103,7 @@ router
   })
 
 window.addEventListener('auth:unauthorized', () => {
-  if (!store.user) {
+  if (!store.user && router.currentRoute !== '/auth') {
     router.navigate('/auth')
   }
 })
