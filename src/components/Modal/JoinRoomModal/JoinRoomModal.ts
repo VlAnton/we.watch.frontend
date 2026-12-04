@@ -49,6 +49,6 @@ export function createJoinRoomModal() {
   })
 
   modalRoot.appendChild(codeInput.element)
-  modalRoot.appendChild(submitBtn)
+  modalRoot.appendChild(submitBtn.element)
   return baseModalEl
 }

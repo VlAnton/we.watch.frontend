@@ -173,7 +173,7 @@ export function createMovieCard(props: MovieCardProps) {
         } else if (isOpening && !store.roomsWithMovies.length) {
           contextMenuEmpty.setItems([
             'для добавления фильма необходимо создать комнату',
-            createRoomBtn
+            createRoomBtn.element
           ])
           contextMenuEmpty.open()
         } else {

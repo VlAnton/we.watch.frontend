@@ -37,7 +37,7 @@ export function createRoomModal(props: CreateRoomModalProps) {
     text: 'Создать'
   })
 
-  root.appendChild(submitBtnEl)
+  root.appendChild(submitBtnEl.element)
   modalInputs.appendChild(nameInputEl.element)
 
   const modalEl = createBaseModal({

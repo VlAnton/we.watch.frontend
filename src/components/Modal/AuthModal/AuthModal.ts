@@ -94,7 +94,7 @@ export function createAuthModal(props: AuthPageProps) {
   }
 
   const form = modalRoot.querySelector('.auth-modal__form') as HTMLFormElement
-  const tabsEl = modalRoot.querySelector('.auth-modal__tabs') as HTMLFormElement
+  const tabsEl = modalRoot.querySelector('.auth-modal__tabs') as HTMLElement
   const fieldsContainer = form.querySelector('.auth-modal__inputs') as HTMLElement
 
   const tabLoginEl = createTab({
@@ -118,7 +118,7 @@ export function createAuthModal(props: AuthPageProps) {
     type: 'primary',
     width: '100%'
   })
-  form.appendChild(submitBtn)
+  form.appendChild(submitBtn.element)
 
   const { usernameField, emailField, passwordField } = setInputFields()
   toggleUsernameField(usernameField.element, usernameField, false)
@@ -136,14 +136,13 @@ export function createAuthModal(props: AuthPageProps) {
       tabLoginEl.toggleActive(true)
       tabRegisterEl.toggleActive(false)
 
-      submitBtn.textContent = 'войти'
-
+      submitBtn.setText('войти')
       toggleUsernameField(usernameField.element, usernameField, false)
     } else {
       tabLoginEl.toggleActive(false)
       tabRegisterEl.toggleActive(true)
 
-      submitBtn.textContent = 'зарегистрироваться'
+      submitBtn.setText('зарегистрироваться')
       toggleUsernameField(usernameField.element, usernameField, true)
     }
   }
@@ -164,9 +163,7 @@ export function createAuthModal(props: AuthPageProps) {
 
     if (!emailVal) {
       emailField.setError('Заполните это поле')
-    }
-
-    if (!emailVal.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+    } else if (!emailVal.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
       emailField.setError('Email должен быть в формате user@domain.com')
     }
 
@@ -184,8 +181,8 @@ export function createAuthModal(props: AuthPageProps) {
       return
     }
 
-    submitBtn.disabled = true
-    submitBtn.textContent = 'Загрузка...'
+    submitBtn.setLoading(true)
+    submitBtn.setText('')
 
     try {
       let result
@@ -198,16 +195,16 @@ export function createAuthModal(props: AuthPageProps) {
           email: emailVal,
           password: passwordVal
         })
+        store.user = result.user
       }
 
       props.onSuccess(result.user)
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       const message = err instanceof Error ? err.message : 'Произошла ошибка'
       props.onError(message)
     } finally {
-      submitBtn.disabled = false
-      submitBtn.textContent = currentMode === 'login' ? 'Войти' : 'Создать аккаунт'
+      submitBtn.setLoading(false)
+      submitBtn.setText(currentMode === 'login' ? 'войти' : 'зарегистрироваться')
     }
   })
 

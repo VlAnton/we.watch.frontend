@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" class="loader-spinner">
+  <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-opacity="0.25" />
+  <path d="M 12,2.5 A 9.5,9.5 0 0,1 21.5,12" stroke="currentColor" stroke-dasharray="60" stroke-dashoffset="0" />
+</svg>

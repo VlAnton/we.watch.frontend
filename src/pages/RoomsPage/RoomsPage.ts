@@ -221,7 +221,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     type: 'outlined',
     onClick: () => createModal.open()
   })
-  createBtn.classList.add('rooms-page__create-btn')
+  createBtn.element.classList.add('rooms-page__create-btn')
 
   const mobileEffect = effect(() => {
     roomsListFiltersEl.innerHTML = ''
@@ -231,7 +231,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     if (store.isMobile) {
       roomsListFiltersEl.appendChild(createBtnIcon.element)
     } else {
-      roomsListFiltersEl.appendChild(createBtn)
+      roomsListFiltersEl.appendChild(createBtn.element)
     }
   })
 

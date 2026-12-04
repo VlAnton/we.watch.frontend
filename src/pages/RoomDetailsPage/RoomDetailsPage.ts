@@ -173,7 +173,7 @@ export async function renderRoomDetailsPage() {
       if (store.isMobile) {
         pageFiltersEl.appendChild(toMoviesCatalogIconBtn.element)
       } else {
-        pageFiltersEl.appendChild(toMoviesCatalogBtn)
+        pageFiltersEl.appendChild(toMoviesCatalogBtn.element)
       }
     })
   )

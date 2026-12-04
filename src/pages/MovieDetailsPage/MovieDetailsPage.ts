@@ -197,7 +197,7 @@ export async function renderMovieDetailsPage() {
         } else {
           contextMenuEmpty.setItems([
             'для добавления фильма необходимо создать комнату',
-            createRoomBtn
+            createRoomBtn.element
           ])
           contextMenuEmpty.open()
         }
@@ -209,7 +209,7 @@ export async function renderMovieDetailsPage() {
       contextMenuEmpty.close()
     })
 
-    pageActionEl.appendChild(addToRoomBtn)
+    pageActionEl.appendChild(addToRoomBtn.element)
     pageActionEl.appendChild(contextMenu.element)
     pageActionEl.appendChild(contextMenuEmpty.element)
   }

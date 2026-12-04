@@ -52,7 +52,7 @@ export function createConfirmModal(props: ConfirmModalProps) {
     }
   })
 
-  submitActionsEl.appendChild(declineBtn)
-  submitActionsEl.appendChild(submitBtn)
+  submitActionsEl.appendChild(declineBtn.element)
+  submitActionsEl.appendChild(submitBtn.element)
   return baseModalEl
 }

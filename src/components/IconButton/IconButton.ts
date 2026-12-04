@@ -1,6 +1,6 @@
 import './IconButton.scss'
 
-import { parseSvg } from '@/utils/svg'
+import { setIcon } from '@/utils/setIcon'
 
 import buttonTemplate from './IconButton.html?raw'
 
@@ -25,15 +25,6 @@ const iconButtonTemplateEl = document.createElement('template')
 iconButtonTemplateEl.innerHTML = buttonTemplate
 
 export function createIconButton(props: IconButtonProps): IconButton {
-  function setIcon(icon: string | SVGElement | HTMLElement) {
-    if (typeof icon === 'string') {
-      const svgNode = parseSvg(icon)
-      iconContainer.appendChild(svgNode)
-    } else {
-      iconContainer.appendChild(icon)
-    }
-  }
-
   function setType(type: IconButtonType) {
     switch (type) {
       case 'primary':
@@ -68,7 +59,7 @@ export function createIconButton(props: IconButtonProps): IconButton {
     buttonRoot.style.pointerEvents = 'none'
   }
 
-  setIcon(props.icon)
+  setIcon(props.icon, iconContainer)
   setType(props.type || 'primary')
 
   switch (props.size) {
@@ -93,7 +84,7 @@ export function createIconButton(props: IconButtonProps): IconButton {
     element: buttonRoot,
     setIcon(icon) {
       iconContainer.innerHTML = ''
-      setIcon(icon)
+      setIcon(icon, iconContainer)
     },
     setType(type) {
       setType(type)
