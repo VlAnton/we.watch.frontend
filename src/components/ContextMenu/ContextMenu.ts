@@ -1,7 +1,9 @@
 import './ContextMenu.scss'
 
+import loaderSvg from '@/assets/icons/loader.svg?raw'
 import { effect, reactive } from '@/state/reactivity'
 import { store } from '@/state/store'
+import { setIcon } from '@/utils/setIcon'
 
 interface ContextMenuProps<T> {
   width?: string
@@ -9,13 +11,24 @@ interface ContextMenuProps<T> {
   onSelect?: (event: MouseEvent) => void | Promise<void>
 }
 
-export function createContextMenu<T>(props: ContextMenuProps<T>) {
+export interface ContextMenu<T> {
+  element: HTMLDivElement
+  setItems: (items: T[]) => void
+  setItemLoading: (itemEl: HTMLElement | null, loading: boolean) => void
+  setLoading: (loading: boolean) => void
+  open: () => void
+  close: () => void
+  cleanup: () => void
+}
+
+export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T> {
   const contextMenu = document.createElement('div')
   contextMenu.className = 'context-menu'
 
   const state = reactive({
     opened: false,
-    items: [] as T[]
+    items: [] as T[],
+    isLoading: false
   })
 
   function updatePosition() {
@@ -45,6 +58,24 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     }
   }
 
+  function setItemLoading(itemEl: HTMLElement | null, loading: boolean) {
+    if (!itemEl) return
+
+    itemEl.classList.toggle('context-menu__item--loading', loading)
+    const existingLoader = itemEl.querySelector('.context-menu__item-loader')
+
+    if (loading) {
+      if (!existingLoader) {
+        const loaderEl = document.createElement('span')
+        loaderEl.className = 'context-menu__item-loader'
+        setIcon(loaderSvg, loaderEl)
+        itemEl.appendChild(loaderEl)
+      }
+    } else if (existingLoader) {
+      existingLoader.remove()
+    }
+  }
+
   const unsubs: Array<() => void> = []
 
   unsubs.push(
@@ -54,6 +85,12 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
       if (state.opened) {
         updatePosition()
       }
+    })
+  )
+
+  unsubs.push(
+    effect(() => {
+      contextMenu.classList.toggle('context-menu--loading', state.isLoading)
     })
   )
 
@@ -85,13 +122,20 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
   )
 
   if (props.onSelect) {
-    contextMenu.addEventListener('click', props.onSelect)
+    contextMenu.addEventListener('click', (event) => {
+      if (state.isLoading) return
+      props.onSelect!(event)
+    })
   }
 
   return {
     element: contextMenu,
     setItems(items: T[]) {
       state.items = items
+    },
+    setItemLoading,
+    setLoading(loading: boolean) {
+      state.isLoading = loading
     },
     open() {
       state.opened = true

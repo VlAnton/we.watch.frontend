@@ -98,6 +98,8 @@ export function createMovieCard(props: MovieCardProps) {
       const alreadyInRoom = isMovieInRoom(roomId)
 
       isSubmitting = true
+      contextMenu.setItemLoading(currentItem, true)
+
       try {
         const res = alreadyInRoom
           ? await removeFromWatchlist(roomId, props.movieId)
@@ -118,6 +120,7 @@ export function createMovieCard(props: MovieCardProps) {
         })
       } finally {
         isSubmitting = false
+        contextMenu.setItemLoading(currentItem, false)
       }
     }
   })

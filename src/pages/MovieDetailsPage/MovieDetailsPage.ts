@@ -111,6 +111,7 @@ export async function renderMovieDetailsPage() {
         const alreadyInRoom = isMovieInRoom(roomId, movie.movieId)
 
         isSubmitting = true
+        contextMenu.setItemLoading(currentItem, true)
 
         try {
           const res = alreadyInRoom
@@ -134,6 +135,7 @@ export async function renderMovieDetailsPage() {
           })
         } finally {
           isSubmitting = false
+          contextMenu.setItemLoading(currentItem, false)
         }
       }
     })
