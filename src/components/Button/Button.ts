@@ -65,24 +65,12 @@ export function createButton<TData = void>(props: ButtonProps<TData>): Button {
     renderIcon()
   }
 
-  // Начальная отрисовка
   setLoading(Boolean(props.isLoading))
 
   if (props.onClick) {
-    buttonRoot.addEventListener('click', async (event) => {
+    buttonRoot.addEventListener('click', (event) => {
       if (isLoadingState) return
-
-      const result = props.onClick!(event)
-
-      // Если onClick вернул Promise — автоматически крутим лоадер до завершения
-      if (result && typeof (result as Promise<TData>).then === 'function') {
-        setLoading(true)
-        try {
-          await result
-        } finally {
-          setLoading(false)
-        }
-      }
+      props.onClick!(event)
     })
   }
 

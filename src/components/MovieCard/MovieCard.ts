@@ -98,7 +98,6 @@ export function createMovieCard(props: MovieCardProps) {
       const alreadyInRoom = isMovieInRoom(roomId)
 
       isSubmitting = true
-
       try {
         const res = alreadyInRoom
           ? await removeFromWatchlist(roomId, props.movieId)
@@ -184,6 +183,8 @@ export function createMovieCard(props: MovieCardProps) {
 
       if (!currentRoomId || isSubmitting) return
       isSubmitting = true
+      actionBtn.setLoading(true)
+      actionBtn.element.disabled = true
 
       const shouldRemove = isDeleteOnly || isMovieInRoom(currentRoomId)
 
@@ -207,6 +208,8 @@ export function createMovieCard(props: MovieCardProps) {
         })
       } finally {
         isSubmitting = false
+        actionBtn.setLoading(false)
+        actionBtn.element.disabled = false
       }
     }
   })

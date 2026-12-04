@@ -8,17 +8,122 @@
   border-radius: 16px;
   font-size: 14px;
   font-weight: 500;
-  color: #fff;
   cursor: pointer;
+  border: none;
   transition:
     background-color 0.2s ease,
     color 0.2s ease,
     box-shadow 0.2s ease,
     transform 0.2s ease;
-  background-color: $button;
-  border: none;
 
-  &__container {
+  &--s {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+  }
+
+  &--m {
+    width: 45px;
+    height: 45px;
+  }
+
+  &--l {
+    width: 60px;
+    height: 60px;
+  }
+
+  // Типы кнопок
+  &--primary {
+    background-color: $button;
+    color: #fff;
+
+    &:hover {
+      background-color: $button-hovered;
+    }
+
+    &:disabled {
+      background-color: $button-disabled;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &--secondary {
+    background-color: #ff45e6;
+    color: #fff;
+
+    &:hover {
+      background-color: lighten(#ff45e6, 8%);
+    }
+
+    &:disabled {
+      background-color: lighten(#ff45e6, 12%);
+      color: rgba(255, 255, 255, 0.6);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &--secondary-altered {
+    background-color: #f3b9eb;
+    color: #fff;
+
+    &:hover {
+      background-color: darken(#f3b9eb, 6%);
+    }
+
+    &:disabled {
+      background-color: darken(#f3b9eb, 8%);
+      color: rgba(255, 255, 255, 0.6);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &--outlined {
+    background-color: transparent;
+    color: #3c7eea;
+    border: 1px solid #3c7eea;
+
+    &:disabled {
+      color: lighten(#3c7eea, 10%);
+      border-color: lighten(#3c7eea, 10%);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &--transparent {
+    background-color: transparent;
+    color: #3c7eea;
+
+    &:disabled {
+      color: lighten(#3c7eea, 10%);
+      cursor: not-allowed;
+      pointer-events: none;
+      box-shadow: none;
+    }
+  }
+
+  &:hover {
+    box-shadow: 0 -1px 26px -3px rgba(205, 74, 188, 0.5);
+    transform: scale(1.03, 1.05);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+
+  &--unclickable {
+    pointer-events: none;
+  }
+
+  &__icon-container {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -33,19 +138,13 @@
     }
   }
 
-  &:hover {
-    background-color: $button-hovered;
-    box-shadow: 0 -1px 26px -3px rgba(205, 74, 188, 0.5);
-    transform: scale(1.03, 1.05);
-  }
-
-  &:active {
-    background-color: $button-hovered;
-  }
-
-  &:disabled {
-    background-color: $button-disabled;
-    cursor: not-allowed;
+  &--loading {
+    cursor: wait !important;
     pointer-events: none;
+    opacity: 0.85;
+
+    .icon-button__icon-container svg {
+      animation: spin 0.8s linear infinite;
+    }
   }
 }
