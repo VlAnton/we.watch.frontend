@@ -4,6 +4,7 @@ import { deleteRoom, leaveRoom } from '@/api/rooms'
 import { Room } from '@/api/rooms/types'
 import crossSvg from '@/assets/icons/close.svg?raw'
 import leaveSvg from '@/assets/icons/leave.svg?raw'
+import { store } from '@/state/store'
 
 import { createIconButton } from '../IconButton/IconButton'
 import { createConfirmModal } from '../Modal/ConfirmModal/ConfirmModal'
@@ -43,6 +44,7 @@ export function createRoomCard(props: CreateRoomProps) {
       ? 'вы уверены что хотите удалить комнату?'
       : 'вы уверены что хотите выйти из комнаты?',
     confirmText: props.isRoomOwner ? 'удалить' : 'выйти',
+    size: store.isMobile ? 'm' : 'l',
     async onConfirm() {
       try {
         let message

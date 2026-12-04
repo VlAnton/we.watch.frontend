@@ -77,7 +77,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     roomsListEl.innerHTML = ''
     const fragment = document.createDocumentFragment()
     for (let i = 0; i < count; i++) {
-      fragment.appendChild(createSkeleton({ height: store.isMobile ? '106px' : '500px' }))
+      fragment.appendChild(createSkeleton({ height: store.isMobile ? '106px' : '134px' }))
     }
     roomsListEl.appendChild(fragment)
   }
@@ -205,7 +205,9 @@ export function renderRoomsPage(props: RoomsPageProps) {
   })
   joinRoomBtn.element.classList.add('rooms-page__join-btn')
 
-  const createModal = createRoomModal()
+  const createModal = createRoomModal({
+    redirect: true
+  })
   const createBtn = createButton({
     text: 'Создать комнату',
     size: 'm',

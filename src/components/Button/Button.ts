@@ -14,7 +14,7 @@ interface ButtonProps<TData = void> {
 const buttonTemplateEl = document.createElement('template')
 buttonTemplateEl.innerHTML = buttonTemplate
 
-export function createButton(props: ButtonProps) {
+export function createButton(props: ButtonProps): HTMLButtonElement {
   const buttonRoot = buttonTemplateEl.content.firstElementChild!.cloneNode(
     true
   ) as HTMLElement
@@ -66,5 +66,5 @@ export function createButton(props: ButtonProps) {
 
   if (props.onClick) buttonRoot.addEventListener('click', props.onClick)
 
-  return buttonRoot
+  return buttonRoot as HTMLButtonElement
 }

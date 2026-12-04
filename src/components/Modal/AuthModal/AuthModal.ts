@@ -1,6 +1,7 @@
 import './AuthModal.scss'
 
 import { loginUser, registerUser, User } from '@/api/auth'
+import { createButton } from '@/components/Button/Button'
 import { createInputField, InputFieldInstance } from '@/components/Input/Input'
 import { store } from '@/state/store'
 
@@ -96,9 +97,16 @@ export function createAuthModal(props: AuthPageProps) {
 
   const form = modalRoot.querySelector('.auth-modal__form') as HTMLFormElement
   const fieldsContainer = form.querySelector('.auth-modal__inputs') as HTMLElement
-  const submitBtn = form.querySelector('.auth-modal__submit-btn') as HTMLButtonElement
 
   let currentMode: AuthMode = 'login'
+
+  const submitBtn = createButton({
+    size: store.isMobile ? 's' : 'l',
+    text: 'войти',
+    type: 'primary',
+    width: '100%'
+  })
+  form.appendChild(submitBtn)
 
   const { usernameField, emailField, passwordField } = setInputFields()
   toggleUsernameField(usernameField.element, usernameField, false)

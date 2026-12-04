@@ -70,27 +70,4 @@
       pointer-events: none;
     }
   }
-
-  &__submit-btn {
-    padding: 12px;
-    border-radius: 16px;
-    font-size: 14px;
-    font-weight: 500;
-    color: $background-primary;
-    cursor: pointer;
-    transition:
-      background-color 0.2s,
-      color 0.2s;
-    background-color: $button;
-    border: none;
-
-    &:hover {
-      background-color: $button-hovered;
-    }
-
-    &:disabled {
-      background-color: $button-disabled;
-      cursor: not-allowed;
-    }
-  }
 }

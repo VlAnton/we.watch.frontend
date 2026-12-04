@@ -4,6 +4,7 @@ import { joinRoom } from '@/api/rooms'
 import { createButton } from '@/components/Button/Button'
 import { createInputField } from '@/components/Input/Input'
 import { router } from '@/main'
+import { store } from '@/state/store'
 
 import { createBaseModal } from '../BaseModal/BaseModal'
 
@@ -27,8 +28,8 @@ export function createJoinRoomModal() {
 
   const submitBtn = createButton({
     text: 'присоединиться',
-    size: 'm',
-    type: 'secondary',
+    size: store.isMobile ? 's' : 'l',
+    type: 'primary',
     width: '100%'
   })
 

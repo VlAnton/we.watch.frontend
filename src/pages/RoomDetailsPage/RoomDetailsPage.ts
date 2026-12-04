@@ -97,6 +97,7 @@ export async function renderRoomDetailsPage() {
       ? 'вы уверены что хотите удалить комнату?'
       : 'вы уверены что хотите выйти из комнаты?',
     confirmText: isRoomOwner ? 'удалить' : 'выйти',
+    size: store.isMobile ? 'm' : 'l',
     async onConfirm() {
       try {
         if (isRoomOwner) {

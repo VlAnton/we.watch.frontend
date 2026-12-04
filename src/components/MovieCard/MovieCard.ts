@@ -133,7 +133,7 @@ export function createMovieCard(props: MovieCardProps) {
     }
   }
 
-  const createModal = createRoomModal()
+  const createModal = createRoomModal({})
   const createRoomBtn = createButton({
     text: 'Создать комнату',
     size: 's',

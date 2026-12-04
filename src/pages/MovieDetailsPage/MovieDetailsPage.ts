@@ -138,7 +138,7 @@ export async function renderMovieDetailsPage() {
       }
     })
 
-    const createModal = createRoomModal()
+    const createModal = createRoomModal({})
     const createRoomBtn = createButton({
       text: 'Создать комнату',
       size: 's',
