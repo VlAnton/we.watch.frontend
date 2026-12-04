@@ -3,6 +3,7 @@ import './AuthModal.scss'
 import { loginUser, registerUser, User } from '@/api/auth'
 import { createButton } from '@/components/Button/Button'
 import { createInputField, InputFieldInstance } from '@/components/Input/Input'
+import { createTab } from '@/components/Tab/Tab'
 import { store } from '@/state/store'
 
 import { createBaseModal } from '../BaseModal/BaseModal'
@@ -92,11 +93,22 @@ export function createAuthModal(props: AuthPageProps) {
     throw new Error('Не удалось загрузить шаблон AuthPage')
   }
 
-  const tabLoginBtn = modalRoot.querySelector('#login-tab') as HTMLButtonElement
-  const tabRegisterBtn = modalRoot.querySelector('#register-tab') as HTMLButtonElement
-
   const form = modalRoot.querySelector('.auth-modal__form') as HTMLFormElement
+  const tabsEl = modalRoot.querySelector('.auth-modal__tabs') as HTMLFormElement
   const fieldsContainer = form.querySelector('.auth-modal__inputs') as HTMLElement
+
+  const tabLoginEl = createTab({
+    text: 'войти',
+    type: 'button',
+    size: store.isMobile ? 's' : 'm'
+  })
+  const tabRegisterEl = createTab({
+    text: 'зарегистрироваться',
+    type: 'button',
+    size: store.isMobile ? 's' : 'm'
+  })
+  tabsEl.appendChild(tabLoginEl.element)
+  tabsEl.appendChild(tabRegisterEl.element)
 
   let currentMode: AuthMode = 'login'
 
@@ -121,23 +133,23 @@ export function createAuthModal(props: AuthPageProps) {
     passwordField.clearError()
 
     if (mode === 'login') {
-      tabLoginBtn.classList.add('auth-modal__tab--active')
-      tabRegisterBtn.classList.remove('auth-modal__tab--active')
+      tabLoginEl.toggleActive(true)
+      tabRegisterEl.toggleActive(false)
 
-      submitBtn.textContent = 'Войти'
+      submitBtn.textContent = 'войти'
 
       toggleUsernameField(usernameField.element, usernameField, false)
     } else {
-      tabLoginBtn.classList.remove('auth-modal__tab--active')
-      tabRegisterBtn.classList.add('auth-modal__tab--active')
+      tabLoginEl.toggleActive(false)
+      tabRegisterEl.toggleActive(true)
 
-      submitBtn.textContent = 'Зарегистрироваться'
+      submitBtn.textContent = 'зарегистрироваться'
       toggleUsernameField(usernameField.element, usernameField, true)
     }
   }
 
-  tabLoginBtn.addEventListener('click', () => switchMode('login'))
-  tabRegisterBtn.addEventListener('click', () => switchMode('register'))
+  tabLoginEl.element.addEventListener('click', () => switchMode('login'))
+  tabRegisterEl.element.addEventListener('click', () => switchMode('register'))
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault()
@@ -204,6 +216,8 @@ export function createAuthModal(props: AuthPageProps) {
     closable: false,
     title: 'we.watch'
   })
+
+  tabLoginEl.toggleActive(true)
 
   return baseModalEl
 }
