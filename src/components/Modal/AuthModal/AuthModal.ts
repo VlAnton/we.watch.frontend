@@ -113,7 +113,7 @@ export function createAuthModal(props: AuthPageProps) {
   let currentMode: AuthMode = 'login'
 
   const submitBtn = createButton({
-    size: store.isMobile ? 's' : 'l',
+    size: store.isMobile ? 'm' : 'l',
     text: 'войти',
     type: 'primary',
     width: '100%'

@@ -33,7 +33,7 @@ export function createRoomModal(props: CreateRoomModalProps) {
   })
 
   const submitBtnEl = createButton({
-    size: store.isMobile ? 's' : 'l',
+    size: store.isMobile ? 'm' : 'l',
     text: 'Создать'
   })
 

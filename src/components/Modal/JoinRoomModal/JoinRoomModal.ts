@@ -28,7 +28,7 @@ export function createJoinRoomModal() {
 
   const submitBtn = createButton({
     text: 'присоединиться',
-    size: store.isMobile ? 's' : 'l',
+    size: store.isMobile ? 'm' : 'l',
     type: 'primary',
     width: '100%'
   })
