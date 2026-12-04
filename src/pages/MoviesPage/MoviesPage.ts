@@ -58,7 +58,7 @@ export async function renderMoviesPage() {
 
   const state = reactive<MoviesPageState>({
     movies: [],
-    query: 'a',
+    query: '',
     page: 1,
     totalPages: 1,
     isInitialLoading: true,

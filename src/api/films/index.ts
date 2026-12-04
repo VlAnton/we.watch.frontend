@@ -11,8 +11,8 @@ export function getMovies(
 
   if (trimmed.length) {
     params.set('query', trimmed)
-    params.set('page', page.toString())
   }
+  params.set('page', page.toString())
 
   const endpoint = `/api/films/search${params.toString() ? `?${params.toString()}` : ''}`
 

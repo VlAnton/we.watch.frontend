@@ -11,8 +11,8 @@ export function getMedia(
 
   if (trimmed.length) {
     params.set('query', trimmed)
-    params.set('page', page.toString())
   }
+  params.set('page', page.toString())
 
   const endpoint = `/api/media/search${params.toString() ? `?${params.toString()}` : ''}`
 

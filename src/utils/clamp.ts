@@ -5,31 +5,55 @@ export function applySmartTitleClamp(element: HTMLElement, text: string): () => 
   element.textContent = text
   element.title = text
 
-  const words = text.split(/\s+/).filter(Boolean)
+  const wordSegments = text.split(/[\s-]+/).filter(Boolean)
+  let rafId: number | null = null
+  let lastWidth = -1
 
   const checkOverflow = () => {
     const containerWidth = element.clientWidth
-    if (!containerWidth || words.length === 0) return
+    if (!containerWidth || wordSegments.length === 0) return
 
     const style = getComputedStyle(element)
     ctx.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
 
-    const maxWordWidth = Math.max(...words.map((w) => ctx.measureText(w).width))
+    const maxSegmentWidth = Math.max(
+      ...wordSegments.map((segment) => ctx.measureText(segment).width)
+    )
 
-    if (maxWordWidth > containerWidth) {
-      element.style.display = 'block'
-      element.style.whiteSpace = 'nowrap'
-      element.style.textOverflow = 'ellipsis'
+    if (maxSegmentWidth > containerWidth) {
+      element.style.overflowWrap = 'anywhere'
+      element.style.wordBreak = 'break-word'
     } else {
-      element.style.display = ''
-      element.style.whiteSpace = ''
-      element.style.textOverflow = ''
+      element.style.overflowWrap = ''
+      element.style.wordBreak = ''
     }
   }
 
-  const observer = new ResizeObserver(checkOverflow)
+  const observer = new ResizeObserver((entries) => {
+    const entry = entries[0]
+    if (!entry) return
+
+    const newWidth = Math.round(entry.contentRect.width)
+    if (newWidth === lastWidth) return
+    lastWidth = newWidth
+
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+    }
+
+    rafId = requestAnimationFrame(() => {
+      rafId = null
+      checkOverflow()
+    })
+  })
+
   observer.observe(element)
   checkOverflow()
 
-  return () => observer.disconnect()
+  return () => {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId)
+    }
+    observer.disconnect()
+  }
 }
