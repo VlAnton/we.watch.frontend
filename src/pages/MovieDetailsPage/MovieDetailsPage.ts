@@ -17,6 +17,7 @@ import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
 import { createContextMenu } from '@/components/ContextMenu/ContextMenu'
 import { createPoster } from '@/components/Image/Image'
+import { createRoomModal } from '@/components/Modal/CreateRoomModal/CreateRoomModal'
 import { createRatingPicker } from '@/components/RatingPicker/RatingPicker'
 import { toast } from '@/components/Toast/Toast'
 import { router } from '@/main'
@@ -73,6 +74,7 @@ export async function renderMovieDetailsPage() {
   const breadcrumbsEl = pageRoot.querySelector<HTMLElement>('.breadcrumbs')!
 
   let contextMenuCleanup: (() => void) | null = null
+  let contextMenuEmptyCleanup: (() => void) | null = null
   let isSubmitting = false
 
   function isMovieInRoom(roomId: number | null, movieId: number): boolean {
@@ -136,7 +138,39 @@ export async function renderMovieDetailsPage() {
       }
     })
 
+    const createModal = createRoomModal()
+    const createRoomBtn = createButton({
+      text: 'Создать комнату',
+      size: 's',
+      width: '100%',
+      type: 'primary',
+      onClick(event) {
+        event?.preventDefault()
+        event?.stopPropagation()
+        contextMenuEmpty.close()
+        createModal.open()
+      }
+    })
+
+    const contextMenuEmpty = createContextMenu({
+      width: '100%',
+      renderItem(item: HTMLElement | string): HTMLElement {
+        if (typeof item === 'string') {
+          const p = document.createElement('p')
+          p.classList.add('context-menu__item--empty')
+          p.textContent = item
+          return p
+        } else {
+          const div = document.createElement('div')
+          div.classList.add('context-menu__item--empty')
+          div.appendChild(item)
+          return div
+        }
+      }
+    })
+
     contextMenuCleanup = contextMenu.cleanup
+    contextMenuEmptyCleanup = contextMenuEmpty.cleanup
 
     const addToRoomBtn = createButton({
       text: 'добавить в комнату',
@@ -145,27 +179,39 @@ export async function renderMovieDetailsPage() {
         event?.preventDefault()
         event?.stopPropagation()
 
-        const isOpening = contextMenu.element.style.display !== 'flex'
-        if (!isOpening) {
+        const isAnyOpen =
+          contextMenu.element.style.display === 'flex' ||
+          contextMenuEmpty.element.style.display === 'flex'
+
+        if (isAnyOpen) {
           contextMenu.close()
+          contextMenuEmpty.close()
           return
         }
 
-        if (store.roomsWithMovies.length === 0) {
-          store.roomsWithMovies = await getUserRoomsWithMovies()
-        }
+        store.roomsWithMovies = await getUserRoomsWithMovies()
 
-        contextMenu.setItems(store.roomsWithMovies)
-        contextMenu.open()
+        if (store.roomsWithMovies.length) {
+          contextMenu.setItems(store.roomsWithMovies)
+          contextMenu.open()
+        } else {
+          contextMenuEmpty.setItems([
+            'для добавления фильма необходимо создать комнату',
+            createRoomBtn
+          ])
+          contextMenuEmpty.open()
+        }
       }
     })
 
     pageActionEl.addEventListener('mouseleave', () => {
       contextMenu.close()
+      contextMenuEmpty.close()
     })
 
     pageActionEl.appendChild(addToRoomBtn)
     pageActionEl.appendChild(contextMenu.element)
+    pageActionEl.appendChild(contextMenuEmpty.element)
   }
 
   function setCast(cast: TMDBCastItem[]) {
@@ -371,6 +417,7 @@ export async function renderMovieDetailsPage() {
     element: pageRoot,
     cleanup: () => {
       contextMenuCleanup?.()
+      contextMenuEmptyCleanup?.()
     }
   }
 }

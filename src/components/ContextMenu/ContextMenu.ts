@@ -70,10 +70,10 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     effect(() => {
       contextMenu.innerHTML = ''
       const fragment = document.createDocumentFragment()
-
       state.items.forEach((item) => {
         if (!props.renderItem) return
-        fragment.appendChild(props.renderItem(item))
+        const itemRendered = props.renderItem(item)
+        fragment.appendChild(itemRendered)
       })
 
       contextMenu.appendChild(fragment)

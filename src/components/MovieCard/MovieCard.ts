@@ -10,9 +10,11 @@ import { effect } from '@/state/reactivity'
 import { store } from '@/state/store'
 import { applySmartTitleClamp } from '@/utils/clamp'
 
+import { createButton } from '../Button/Button'
 import { createContextMenu } from '../ContextMenu/ContextMenu'
 import { createIconButton } from '../IconButton/IconButton'
 import { createPoster } from '../Image/Image'
+import { createRoomModal } from '../Modal/CreateRoomModal/CreateRoomModal'
 import { toast } from '../Toast/Toast'
 import movieCardTemplate from './MovieCard.html?raw'
 
@@ -131,6 +133,30 @@ export function createMovieCard(props: MovieCardProps) {
     }
   }
 
+  const createModal = createRoomModal()
+  const createRoomBtn = createButton({
+    text: 'Создать комнату',
+    size: 's',
+    width: '100%',
+    type: 'primary',
+    onClick: () => createModal.open()
+  })
+  const contextMenuEmpty = createContextMenu({
+    renderItem(item: HTMLElement | string): HTMLElement {
+      if (typeof item === 'string') {
+        const p = document.createElement('p')
+        p.classList.add('context-menu__item--empty')
+        p.textContent = item
+        return p
+      } else {
+        const div = document.createElement('div')
+        div.classList.add('context-menu__item--empty')
+        div.appendChild(item)
+        return div
+      }
+    }
+  })
+
   const actionBtn = createIconButton({
     icon: getActionIcon(),
     size: 's',
@@ -141,9 +167,15 @@ export function createMovieCard(props: MovieCardProps) {
 
       if (hasContextMenu) {
         const isOpening = contextMenu.element.style.display !== 'flex'
-        if (isOpening) {
+        if (isOpening && store.roomsWithMovies.length) {
           contextMenu.setItems(store.roomsWithMovies)
           contextMenu.open()
+        } else if (isOpening && !store.roomsWithMovies.length) {
+          contextMenuEmpty.setItems([
+            'для добавления фильма необходимо создать комнату',
+            createRoomBtn
+          ])
+          contextMenuEmpty.open()
         } else {
           contextMenu.close()
         }
@@ -188,10 +220,15 @@ export function createMovieCard(props: MovieCardProps) {
 
   if (hasContextMenu) {
     cardActions.addEventListener('mouseleave', () => {
-      contextMenu.close()
+      if (store.roomsWithMovies.length) {
+        contextMenu.close()
+        return
+      }
+      contextMenuEmpty.close()
     })
 
     actionBtn.element.appendChild(contextMenu.element)
+    actionBtn.element.appendChild(contextMenuEmpty.element)
   }
 
   cardActions.appendChild(actionBtn.element)

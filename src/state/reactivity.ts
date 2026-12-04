@@ -101,11 +101,10 @@ function trigger(target: object, key: string | symbol) {
  * Рекурсивное создание глубокого реактивного объекта (Deep Reactive)
  */
 export function reactive<T extends object>(target: T): T {
-  if (target === null || typeof target !== 'object') {
+  if (target === null || typeof target !== 'object' || target instanceof Node) {
     return target
   }
 
-  // Возвращаем существующий прокси, если объект уже обернут
   const existingProxy = proxyMap.get(target)
   if (existingProxy) {
     return existingProxy

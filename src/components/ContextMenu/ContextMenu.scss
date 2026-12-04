@@ -47,6 +47,12 @@
     text-align: start;
     transition: background-color 0.2s ease;
 
+    &--empty {
+      text-align: center;
+      color: $text-grey;
+      font-size: 12px;
+    }
+
     &--active {
       &::after {
         content: '';
