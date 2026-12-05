@@ -4,7 +4,6 @@
   position: relative;
   z-index: 102;
 
-  // Затемнённый фон-оверлей на весь экран при открытии
   &::before {
     content: '';
     position: fixed;
@@ -20,7 +19,7 @@
   &--opened {
     &::before {
       opacity: 1;
-      pointer-events: auto; // Перехватывает клики по фону для закрытия
+      pointer-events: auto;
     }
 
     .app-sidebar-inner {
@@ -38,14 +37,13 @@
     top: 0;
     left: 0;
     bottom: 0;
-    z-index: 102;
+    z-index: 2;
 
     display: flex;
     flex-direction: column;
     align-items: flex-start;
     justify-content: flex-start;
     width: 56px;
-    height: 100dvh;
     overflow: hidden;
     background-color: $background-primary;
     backdrop-filter: blur(12px);
@@ -55,22 +53,25 @@
 
     &__container {
       flex: 1;
+      min-height: 0;
       width: 100%;
-      padding: 24px 12px;
+
+      padding-top: calc(16px + env(safe-area-inset-top, 0px));
+      padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      padding-left: 12px;
+      padding-right: 12px;
+
       display: flex;
       flex-direction: column;
       align-items: flex-start;
       justify-content: space-between;
+      overflow-y: auto;
     }
 
     &__left-side {
       display: flex;
       flex-direction: column;
-      gap: 30px;
-
-      @include mobile {
-        width: 100%;
-      }
+      gap: 24px;
     }
 
     &__header {
@@ -100,6 +101,7 @@
     &__actions {
       display: flex;
       align-items: center;
+      flex-shrink: 0;
     }
   }
 }
