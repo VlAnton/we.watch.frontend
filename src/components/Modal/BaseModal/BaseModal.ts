@@ -39,6 +39,8 @@ export function createBaseModal({
     throw new Error('Не удалось загрузить шаблон BaseModal')
   }
 
+  root.inert = true
+
   const containerEl = root.querySelector<HTMLElement>('.modal__container')!
   const titleEl = root.querySelector<HTMLElement>('.modal__title')!
   const bodyEl = root.querySelector<HTMLElement>('.modal__content')!
@@ -80,6 +82,7 @@ export function createBaseModal({
       document.body.appendChild(root)
     }
 
+    root.inert = false
     root.classList.add('modal--open')
     root.setAttribute('aria-hidden', 'false')
     document.body.style.overflow = 'hidden'
@@ -87,8 +90,16 @@ export function createBaseModal({
   }
 
   const close = () => {
+    if (
+      document.activeElement instanceof HTMLElement &&
+      root.contains(document.activeElement)
+    ) {
+      document.activeElement.blur()
+    }
+
     root.classList.remove('modal--open')
     root.setAttribute('aria-hidden', 'true')
+    root.inert = true
     document.body.style.overflow = ''
     onClose?.()
   }
