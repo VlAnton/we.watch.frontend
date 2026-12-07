@@ -8,6 +8,7 @@
   gap: 20px;
   align-items: center;
   padding: 32px 32px 40px;
+  border: none;
 
   &:hover {
     z-index: 104;
@@ -16,6 +17,18 @@
   &:hover &__actions {
     visibility: visible;
     opacity: 1;
+  }
+
+  &__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    border-radius: 24px;
+
+    background: rgba(#000000, 0.7);
+    z-index: 2;
   }
 
   &__actions {
@@ -33,7 +46,6 @@
     padding: 6px;
     border-radius: 12px;
     background-color: rgba(255, 255, 255, 0.7);
-    border: 1px solid $border;
 
     transition:
       opacity 0.2s ease-in-out,
@@ -58,15 +70,32 @@
   }
 
   &__img-container {
-    flex-shrink: 0;
-    flex-grow: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    height: 100%;
     width: 100%;
+    flex-grow: 0;
   }
 
   &__title {
+    flex: 1;
+    min-width: 0;
     font-size: 25px;
-    color: $text-secondary;
+    line-height: 1.25;
+    color: $text-tertiary;
     text-transform: lowercase;
+
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+    word-break: normal;
+    overflow-wrap: normal;
+
+    z-index: 3;
   }
 
   @include mobile {
@@ -77,28 +106,6 @@
     gap: 12px;
     border: none;
 
-    &__overlay-mobile {
-      position: absolute;
-      top: 0;
-      left: 0;
-      height: 100%;
-      width: 100%;
-      border-radius: 24px;
-
-      background: rgba(#000000, 0.5);
-      z-index: 2;
-    }
-
-    &__img-container {
-      position: absolute;
-      top: 0;
-      left: 0;
-      z-index: 1;
-      height: 100%;
-      width: 100%;
-      flex-grow: 0;
-    }
-
     &__actions {
       position: relative;
       top: 0;
@@ -106,23 +113,8 @@
     }
 
     &__title {
-      flex: 1;
-      min-width: 0;
-      font-size: 16px;
+      font-size: 25px;
       font-weight: 700;
-      line-height: 1.25;
-      color: $text-tertiary;
-      text-transform: lowercase;
-
-      display: -webkit-box;
-      -webkit-box-orient: vertical;
-      -webkit-line-clamp: 3;
-      line-clamp: 3;
-      overflow: hidden;
-      word-break: normal;
-      overflow-wrap: normal;
-
-      z-index: 3;
     }
   }
 }
