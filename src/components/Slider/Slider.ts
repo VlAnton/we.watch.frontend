@@ -52,10 +52,12 @@ export function createSlider(props: SliderProps) {
 
     const visibleCount = getVisibleCardsCount()
     const currentScroll = viewportEl.scrollLeft
+    const padX =
+      parseFloat(getComputedStyle(sliderEl).getPropertyValue('--viewport-pad-x')) || 24
 
     let currentIndex = 0
     for (let i = 0; i < slides.length; i++) {
-      if (slides[i].offsetLeft >= currentScroll - 4) {
+      if (slides[i].offsetLeft - padX >= currentScroll - 4) {
         currentIndex = i
         break
       }
@@ -67,8 +69,12 @@ export function createSlider(props: SliderProps) {
       Math.max(0, currentIndex + direction * visibleCount)
     )
 
+    const maxScrollLeft = viewportEl.scrollWidth - viewportEl.clientWidth
+    const targetLeft =
+      targetIndex >= maxIndex ? maxScrollLeft : slides[targetIndex].offsetLeft - padX
+
     viewportEl.scrollTo({
-      left: slides[targetIndex].offsetLeft,
+      left: targetLeft,
       behavior: 'smooth'
     })
   }

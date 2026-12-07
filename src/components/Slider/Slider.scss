@@ -1,16 +1,14 @@
 .slider {
   --visible-cards: 4;
   --slider-gap: 24px;
-  --shadow-bleed: 24px;
+  --shadow-bleed-y: 44px;
+  --viewport-pad-x: 24px;
 
   position: relative;
-
   width: 100%;
   display: flex;
   flex-direction: column;
   gap: 20px;
-
-  padding: 0 48px;
 
   @media (max-width: 1024px) {
     --visible-cards: 2;
@@ -20,38 +18,60 @@
   @media (max-width: 640px) {
     --visible-cards: 1;
     --slider-gap: 16px;
+    --viewport-pad-x: 32px;
   }
 
   &__header {
-    position: absolute;
-    top: calc(50% - 50px);
-    right: -24px;
-
     display: flex;
+    position: absolute;
+    top: calc(50% - 75px);
+    left: 0;
+    right: 0;
+    pointer-events: none;
+
     align-items: center;
     justify-content: space-between;
     gap: 16px;
 
-    width: calc(100% + 48px);
-    height: 100px;
+    height: 150px;
+    z-index: 107;
+
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s ease,
+      visibility 0.25s ease;
 
     @include mobile {
       height: 100%;
       top: 0;
+      opacity: 1;
+      visibility: visible;
+    }
+  }
+
+  &:hover &__header,
+  &:focus-within &__header {
+    opacity: 1;
+    visibility: visible;
+
+    .slider__arrow {
+      transform: translateX(0);
     }
   }
 
   &__controls {
     height: 100%;
+    width: 100%;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    z-index: 107;
-    width: 100%;
+    pointer-events: none;
   }
 
   &__arrow {
+    pointer-events: auto;
     width: 36px;
     height: 100%;
     border: none;
@@ -59,11 +79,9 @@
     color: $text-secondary;
     background: linear-gradient(
       0deg,
-      $skeleton-base-transparent 0%,
-      $skeleton-base-transparent 0%,
-      $skeleton-highlight-transparent 50%,
-      $skeleton-base-transparent 100%,
-      $skeleton-base-transparent 100%
+      $skeleton-base 0%,
+      $skeleton-highlight 50%,
+      $skeleton-base 100%
     );
     font-size: 40px;
     line-height: 1;
@@ -71,14 +89,21 @@
     align-items: center;
     justify-content: center;
     cursor: pointer;
+
+    transform: translateX(8px);
     transition:
+      transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
       background-color 0.2s ease,
-      border-color 0.2s ease,
+      color 0.2s ease,
       opacity 0.2s ease;
+
+    &:first-child {
+      border-radius: 0 16px 16px 0;
+      transform: translateX(-8px);
+    }
 
     &:hover:not(:disabled) {
       background-color: $button-hovered;
-      border-color: $button-hovered;
       color: $text-tertiary;
     }
 
@@ -87,30 +112,33 @@
       cursor: not-allowed;
     }
 
-    &:first-child {
-      border-radius: 0 16px 16px 0;
-    }
-
     @include mobile {
       width: 24px;
       font-size: 30px;
       border-radius: 12px 0 0 12px;
+      transform: none;
 
       &:first-child {
         border-radius: 0 12px 12px 0;
+        transform: none;
       }
     }
   }
 
   &__viewport {
-    width: calc(100% + var(--shadow-bleed) * 2);
-    margin: calc(var(--shadow-bleed) * -1);
-    padding: var(--shadow-bleed);
+    width: 100%;
+    margin-inline: 0;
+    padding-inline: var(--viewport-pad-x);
+
+    margin-block: calc(var(--shadow-bleed-y) * -1);
+    padding-block: var(--shadow-bleed-y);
 
     overflow-x: auto;
     scroll-behavior: smooth;
     scroll-snap-type: x mandatory;
-    scroll-padding-inline: var(--shadow-bleed);
+    scroll-padding-inline: var(
+      --viewport-pad-x
+    ); // Чтобы при свайпе пальцем карточка вставала ровно
 
     scrollbar-width: none;
     &::-webkit-scrollbar {
@@ -122,13 +150,32 @@
     display: flex;
     align-items: stretch;
     gap: var(--slider-gap);
+
+    &::after {
+      content: '';
+      flex: 0 0 2px;
+
+      @include mobile {
+        flex: 0 0 16px;
+      }
+    }
   }
 
   &__slide {
+    position: relative;
     flex: 0 0
       calc((100% - var(--slider-gap) * (var(--visible-cards) - 1)) / var(--visible-cards));
     min-width: 0;
     display: flex;
     scroll-snap-align: start;
+
+    &:focus-within {
+      z-index: 110;
+    }
+
+    .movie-card:hover {
+      box-shadow: 0 6px 16px -4px rgba(205, 74, 188, 0.55);
+      transform: translateY(-2px);
+    }
   }
 }

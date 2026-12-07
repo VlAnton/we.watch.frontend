@@ -11,19 +11,11 @@ interface ContextMenuProps<T> {
   onSelect?: (event: MouseEvent) => void | Promise<void>
 }
 
-export interface ContextMenu<T> {
-  element: HTMLDivElement
-  setItems: (items: T[]) => void
-  setItemLoading: (itemEl: HTMLElement | null, loading: boolean) => void
-  setLoading: (loading: boolean) => void
-  open: () => void
-  close: () => void
-  cleanup: () => void
-}
-
-export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T> {
+export function createContextMenu<T>(props: ContextMenuProps<T>) {
   const contextMenu = document.createElement('div')
   contextMenu.className = 'context-menu'
+
+  let anchorEl: HTMLElement | null = null
 
   const state = reactive({
     opened: false,
@@ -32,29 +24,50 @@ export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T>
   })
 
   function updatePosition() {
-    contextMenu.classList.remove(
-      'context-menu--align-right',
-      'context-menu--align-top',
-      'context-menu--mobile'
+    if (!anchorEl) return
+
+    contextMenu.style.width = props.width ?? (store.isMobile ? '220px' : '260px')
+
+    const anchorRect = anchorEl.getBoundingClientRect()
+    const menuRect = contextMenu.getBoundingClientRect()
+    const viewportPadding = 12
+    const gap = 6
+
+    let left =
+      anchorRect.left + menuRect.width <= window.innerWidth - viewportPadding
+        ? anchorRect.left
+        : anchorRect.right - menuRect.width
+
+    left = Math.max(
+      viewportPadding,
+      Math.min(left, window.innerWidth - viewportPadding - menuRect.width)
     )
 
-    if (store.isMobile) {
-      contextMenu.classList.add('context-menu--mobile')
-    }
+    let top =
+      anchorRect.bottom + gap + menuRect.height <= window.innerHeight - viewportPadding
+        ? anchorRect.bottom + gap
+        : anchorRect.top - gap - menuRect.height
 
-    if (props.width) {
-      contextMenu.style.width = '100%'
-    }
+    top = Math.max(
+      viewportPadding,
+      Math.min(top, window.innerHeight - viewportPadding - menuRect.height)
+    )
 
-    const rect = contextMenu.getBoundingClientRect()
-    const viewportPadding = 16
+    contextMenu.style.left = `${Math.round(left)}px`
+    contextMenu.style.top = `${Math.round(top)}px`
+  }
 
-    if (rect.right > window.innerWidth - viewportPadding) {
-      contextMenu.classList.add('context-menu--align-right')
-    }
+  function handleOutsideClick(event: MouseEvent) {
+    if (!state.opened) return
+    const target = event.target as Node | null
+    if (!target) return
+    if (contextMenu.contains(target) || anchorEl?.contains(target)) return
+    state.opened = false
+  }
 
-    if (rect.bottom > window.innerHeight - viewportPadding) {
-      contextMenu.classList.add('context-menu--align-top')
+  function handleViewportChange() {
+    if (state.opened) {
+      state.opened = false
     }
   }
 
@@ -80,10 +93,19 @@ export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T>
 
   unsubs.push(
     effect(() => {
-      contextMenu.style.display = state.opened ? 'flex' : 'none'
-
       if (state.opened) {
-        updatePosition()
+        if (!anchorEl && contextMenu.parentElement) {
+          anchorEl = contextMenu.parentElement
+        }
+        if (contextMenu.parentElement !== document.body) {
+          document.body.appendChild(contextMenu)
+        }
+        contextMenu.style.display = 'flex'
+        requestAnimationFrame(() => {
+          if (state.opened) updatePosition()
+        })
+      } else {
+        contextMenu.style.display = 'none'
       }
     })
   )
@@ -109,17 +131,24 @@ export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T>
       const fragment = document.createDocumentFragment()
       state.items.forEach((item) => {
         if (!props.renderItem) return
-        const itemRendered = props.renderItem(item)
-        fragment.appendChild(itemRendered)
+        fragment.appendChild(props.renderItem(item))
       })
-
       contextMenu.appendChild(fragment)
 
       if (state.opened) {
-        updatePosition()
+        requestAnimationFrame(() => {
+          if (state.opened) updatePosition()
+        })
       }
     })
   )
+
+  document.addEventListener('click', handleOutsideClick, true)
+  window.addEventListener('scroll', handleViewportChange, {
+    passive: true,
+    capture: true
+  })
+  window.addEventListener('resize', handleViewportChange, { passive: true })
 
   if (props.onSelect) {
     contextMenu.addEventListener('click', (event) => {
@@ -144,7 +173,11 @@ export function createContextMenu<T>(props: ContextMenuProps<T>): ContextMenu<T>
       state.opened = false
     },
     cleanup() {
+      document.removeEventListener('click', handleOutsideClick, true)
+      window.removeEventListener('scroll', handleViewportChange, true)
+      window.removeEventListener('resize', handleViewportChange)
       unsubs.forEach((unsub) => unsub())
+      contextMenu.remove()
     }
   }
 }
