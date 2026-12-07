@@ -145,3 +145,7 @@ export function deleteMediaRatingInRoom(
     { method: 'DELETE' }
   )
 }
+
+export function getRoomRecommendations(roomId: number) {
+  return apiFetch<{ results: MediaItem[] }>(`/api/rooms/${roomId}/recommendations`)
+}

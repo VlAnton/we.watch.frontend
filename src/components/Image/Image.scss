@@ -52,6 +52,10 @@
     animation: shimmer 1.5s infinite;
     z-index: 0;
   }
+
+  @include mobile {
+    border-radius: 24px;
+  }
 }
 
 @keyframes shimmer {

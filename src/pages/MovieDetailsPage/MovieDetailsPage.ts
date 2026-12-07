@@ -26,9 +26,6 @@ import { setCurrentBreadcrumb } from '@/utils/breadcrumbs'
 
 import pageTemplate from './MovieDetailsPage.html?raw'
 
-const pageTemplateEl = document.createElement('template')
-pageTemplateEl.innerHTML = pageTemplate
-
 type MovieInfoField = readonly [key: keyof TMDBMediaDetails['data'], label: string]
 
 const MOVIE_INFO_FIELDS = [
@@ -43,6 +40,9 @@ const MOVIE_INFO_FIELDS = [
   ['budgetUsd', 'бюджет'],
   ['runtimeMinutes', 'время']
 ] as const satisfies readonly MovieInfoField[]
+
+const pageTemplateEl = document.createElement('template')
+pageTemplateEl.innerHTML = pageTemplate
 
 export async function renderMovieDetailsPage() {
   const pageRoot = pageTemplateEl.content.firstElementChild!.cloneNode(

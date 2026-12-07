@@ -1,0 +1,134 @@
+.slider {
+  --visible-cards: 4;
+  --slider-gap: 24px;
+  --shadow-bleed: 24px;
+
+  position: relative;
+
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  padding: 0 48px;
+
+  @media (max-width: 1024px) {
+    --visible-cards: 2;
+    --slider-gap: 20px;
+  }
+
+  @media (max-width: 640px) {
+    --visible-cards: 1;
+    --slider-gap: 16px;
+  }
+
+  &__header {
+    position: absolute;
+    top: calc(50% - 50px);
+    right: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+
+    width: 100%;
+    height: 100px;
+
+    @include mobile {
+      height: 100%;
+      top: 0;
+    }
+  }
+
+  &__controls {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    z-index: 107;
+    width: 100%;
+  }
+
+  &__arrow {
+    width: 36px;
+    height: 100%;
+    border: none;
+    border-radius: 16px 0 0 16px;
+    color: $text-secondary;
+    background: linear-gradient(
+      0deg,
+      $skeleton-base-transparent 0%,
+      $skeleton-base-transparent 0%,
+      $skeleton-highlight-transparent 50%,
+      $skeleton-base-transparent 100%,
+      $skeleton-base-transparent 100%
+    );
+    font-size: 40px;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      border-color 0.2s ease,
+      opacity 0.2s ease;
+
+    &:hover:not(:disabled) {
+      background-color: $button-hovered;
+      border-color: $button-hovered;
+      color: $text-tertiary;
+    }
+
+    &:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    &:first-child {
+      border-radius: 0 16px 16px 0;
+    }
+
+    @include mobile {
+      width: 24px;
+      font-size: 30px;
+      border-radius: 12px 0 0 12px;
+
+      &:first-child {
+        border-radius: 0 12px 12px 0;
+      }
+    }
+  }
+
+  &__viewport {
+    width: calc(100% + var(--shadow-bleed) * 2);
+    margin: calc(var(--shadow-bleed) * -1);
+    padding: var(--shadow-bleed);
+
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--shadow-bleed);
+
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
+  &__track {
+    display: flex;
+    align-items: stretch;
+    gap: var(--slider-gap);
+  }
+
+  &__slide {
+    flex: 0 0
+      calc((100% - var(--slider-gap) * (var(--visible-cards) - 1)) / var(--visible-cards));
+    min-width: 0;
+    display: flex;
+    scroll-snap-align: start;
+  }
+}

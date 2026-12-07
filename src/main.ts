@@ -7,6 +7,7 @@ import { Router } from '@/router'
 import { logoutUser } from './api/auth'
 import { createConfirmModal } from './components/Modal/ConfirmModal/ConfirmModal'
 import { toast } from './components/Toast/Toast'
+import { renderHomePage } from './pages/HomePage/HomePage'
 import { renderMovieDetailsPage } from './pages/MovieDetailsPage/MovieDetailsPage'
 import { renderMoviesPage } from './pages/MoviesPage/MoviesPage'
 import { renderRoomDetailsPage } from './pages/RoomDetailsPage/RoomDetailsPage'
@@ -47,6 +48,15 @@ router
     layout: 'main',
     render: () => {
       return renderAuthPage()
+    }
+  })
+  .addRoute({
+    path: '/',
+    title: 'Главная',
+    isProtected: true,
+    layout: 'main',
+    render: () => {
+      return renderHomePage()
     }
   })
   .addRoute({

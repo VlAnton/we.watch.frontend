@@ -19,6 +19,7 @@ import { toast } from '../Toast/Toast'
 import movieCardTemplate from './MovieCard.html?raw'
 
 interface MovieCardProps extends MediaItem {
+  viewOnly?: boolean
   deleteOnly?: boolean
   showContextMenu?: boolean
   onRoomDelete?: () => void
@@ -237,7 +238,9 @@ export function createMovieCard(props: MovieCardProps) {
     actionBtn.element.appendChild(contextMenuEmpty.element)
   }
 
-  cardActions.appendChild(actionBtn.element)
+  if (!props.viewOnly) {
+    cardActions.appendChild(actionBtn.element)
+  }
 
   return movieCardEl
 }
