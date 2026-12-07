@@ -137,7 +137,6 @@ export function createSlider(props: SliderProps) {
   } else {
     showSkeletons()
   }
-  console.log(sliderEl)
 
   return {
     element: sliderEl,

@@ -1,7 +1,14 @@
 import './RoomDetailsPage.scss'
 
-import { deleteRoom, getRoomDetails, leaveRoom } from '@/api/rooms'
+import {
+  deleteRoom,
+  getRoomDetails,
+  getUserRoomsWithMovies,
+  leaveRoom
+} from '@/api/rooms'
+import { RoomWithMovies } from '@/api/rooms/types'
 import deleteSvg from '@/assets/icons/close.svg?raw'
+import copySvg from '@/assets/icons/copy.svg?raw'
 import leaveSvg from '@/assets/icons/leave.svg?raw'
 import plusSvg from '@/assets/icons/plus.svg?raw'
 import { createButton } from '@/components/Button/Button'
@@ -25,6 +32,7 @@ pageTemplateEl.innerHTML = pageTemplate
 export async function renderRoomDetailsPage() {
   async function setWatchList(query: string = '') {
     const roomDetailsData = await getRoomDetails(roomId, query)
+    state.room = roomDetailsData.room as RoomWithMovies
     const roomWatchlist = roomDetailsData.watchlist
     if (roomWatchlist.length > 0) {
       pageWatchlistEl.innerHTML = ''
@@ -49,24 +57,16 @@ export async function renderRoomDetailsPage() {
         pageEmptyTextEl.textContent = `по запросу «${query}» ничего не найдено`
       }
     }
-    state.pageTitle = roomDetailsData.room.name
   }
-
-  const state = reactive({
-    pageTitle: ''
-  })
 
   const unsubs: Array<() => void> = []
 
-  unsubs.push(
-    effect(() => {
-      if (!state.pageTitle) {
-        return
-      }
-      pageTitleEl.textContent = state.pageTitle
-      setCurrentBreadcrumb(breadcrumbsEl, `комната «${state.pageTitle}»`)
-    })
-  )
+  const roomId = parseInt(router.params.roomId, 10)
+
+  const state = reactive({
+    room: store.roomsWithMovies.find((room) => room.id === roomId),
+    isRoomOwner: false
+  })
 
   const pageRoot = pageTemplateEl.content.firstElementChild!.cloneNode(
     true
@@ -88,19 +88,15 @@ export async function renderRoomDetailsPage() {
 
   router.setBreadcrumbs(breadcrumbsEl)
 
-  const roomId = parseInt(router.params.roomId, 10)
-  const room = store.rooms.find((room) => room.id === roomId)
-  const isRoomOwner = store.user?.id === room?.createdBy
-
   const confirmModal = createConfirmModal({
-    title: isRoomOwner
+    title: state.isRoomOwner
       ? 'вы уверены что хотите удалить комнату?'
       : 'вы уверены что хотите выйти из комнаты?',
-    confirmText: isRoomOwner ? 'удалить' : 'выйти',
+    confirmText: state.isRoomOwner ? 'удалить' : 'выйти',
     size: store.isMobile ? 'm' : 'l',
     async onConfirm() {
       try {
-        if (isRoomOwner) {
+        if (state.isRoomOwner) {
           await deleteRoom(roomId)
         } else {
           await leaveRoom(roomId)
@@ -115,13 +111,24 @@ export async function renderRoomDetailsPage() {
   })
 
   const leaveBtn = createIconButton({
-    icon: isRoomOwner ? deleteSvg : leaveSvg,
+    icon: state.isRoomOwner ? deleteSvg : leaveSvg,
     size: 'm',
     type: 'primary',
     async onClick() {
       confirmModal.open()
     }
   })
+
+  unsubs.push(
+    effect(() => {
+      if (!state.room) return
+
+      state.isRoomOwner = store.user?.id === state.room.createdBy
+      pageTitleEl.textContent = state.room.name
+      setCurrentBreadcrumb(breadcrumbsEl, `комната «${state.room.name}»`)
+      leaveBtn.setIcon(state.isRoomOwner ? deleteSvg : leaveSvg)
+    })
+  )
 
   pageHeaderEl.appendChild(leaveBtn.element)
 
@@ -149,6 +156,17 @@ export async function renderRoomDetailsPage() {
       handleSearch(value)
     }
   })
+  const copyBtn = createIconButton({
+    icon: copySvg,
+    size: 'm',
+    type: 'outlined',
+    async onClick() {
+      if (state.room) {
+        await navigator.clipboard.writeText(state.room?.code)
+        toast.success('код скопирован')
+      }
+    }
+  })
   const toMoviesCatalogBtn = createButton({
     text: 'добавить фильм',
     size: 'm',
@@ -167,6 +185,7 @@ export async function renderRoomDetailsPage() {
     }
   })
   pageFiltersEl.appendChild(searchField.element)
+  pageFiltersEl.appendChild(copyBtn.element)
 
   unsubs.push(
     effect(() => {
@@ -180,6 +199,7 @@ export async function renderRoomDetailsPage() {
 
   try {
     await setWatchList()
+    store.roomsWithMovies = await getUserRoomsWithMovies()
   } catch (err) {
     toast.error(err instanceof Error ? err.message.toLowerCase() : 'ошибка сети', {
       title: 'ошибка при загрузке комнаты'
