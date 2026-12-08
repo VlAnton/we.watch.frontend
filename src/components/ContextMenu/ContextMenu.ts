@@ -6,7 +6,7 @@ import { store } from '@/state/store'
 import { setIcon } from '@/utils/setIcon'
 
 interface ContextMenuProps<T> {
-  width?: string
+  width?: string | 'anchor'
   renderItem?: (item: T) => HTMLElement
   onSelect?: (event: MouseEvent) => void | Promise<void>
 }
@@ -26,9 +26,14 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
   function updatePosition() {
     if (!anchorEl) return
 
-    contextMenu.style.width = props.width ?? (store.isMobile ? '220px' : '260px')
-
     const anchorRect = anchorEl.getBoundingClientRect()
+
+    if (props.width === 'anchor') {
+      contextMenu.style.width = `${Math.round(anchorRect.width)}px`
+    } else {
+      contextMenu.style.width = props.width ?? (store.isMobile ? '220px' : '260px')
+    }
+
     const menuRect = contextMenu.getBoundingClientRect()
     const viewportPadding = 12
     const gap = 6
@@ -59,16 +64,24 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
 
   function handleOutsideClick(event: MouseEvent) {
     if (!state.opened) return
-    const target = event.target as Node | null
+    const target = event.target as HTMLElement | null
     if (!target) return
-    if (contextMenu.contains(target) || anchorEl?.contains(target)) return
+    if (
+      contextMenu.contains(target) ||
+      Boolean(target.closest('.context-menu')) ||
+      anchorEl?.contains(target)
+    ) {
+      return
+    }
     state.opened = false
   }
 
-  function handleViewportChange() {
-    if (state.opened) {
-      state.opened = false
+  function handleViewportChange(event?: Event) {
+    if (!state.opened) return
+    if (event?.target instanceof Node && contextMenu.contains(event.target)) {
+      return
     }
+    state.opened = false
   }
 
   function setItemLoading(itemEl: HTMLElement | null, loading: boolean) {
@@ -165,6 +178,9 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     setItemLoading,
     setLoading(loading: boolean) {
       state.isLoading = loading
+    },
+    getIsOpened() {
+      return state.opened
     },
     open() {
       state.opened = true

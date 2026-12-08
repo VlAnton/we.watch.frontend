@@ -85,7 +85,7 @@ export async function renderMovieDetailsPage() {
 
   function setMovieActions(movie: MediaItem) {
     const contextMenu = createContextMenu({
-      width: '100%',
+      width: 'anchor',
       renderItem(room: RoomWithMovies) {
         const inRoom = room.watchlist.some((m) => m.movieId === movie.movieId)
         const itemEl = document.createElement('div')
@@ -155,7 +155,7 @@ export async function renderMovieDetailsPage() {
     })
 
     const contextMenuEmpty = createContextMenu({
-      width: '100%',
+      width: 'anchor',
       renderItem(item: HTMLElement | string): HTMLElement {
         if (typeof item === 'string') {
           const p = document.createElement('p')
@@ -181,9 +181,7 @@ export async function renderMovieDetailsPage() {
         event?.preventDefault()
         event?.stopPropagation()
 
-        const isAnyOpen =
-          contextMenu.element.style.display === 'flex' ||
-          contextMenuEmpty.element.style.display === 'flex'
+        const isAnyOpen = contextMenu.getIsOpened() || contextMenuEmpty.getIsOpened()
 
         if (isAnyOpen) {
           contextMenu.close()
@@ -204,11 +202,6 @@ export async function renderMovieDetailsPage() {
           contextMenuEmpty.open()
         }
       }
-    })
-
-    pageActionEl.addEventListener('mouseleave', () => {
-      contextMenu.close()
-      contextMenuEmpty.close()
     })
 
     pageActionEl.appendChild(addToRoomBtn.element)

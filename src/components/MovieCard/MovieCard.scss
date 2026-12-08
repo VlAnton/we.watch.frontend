@@ -14,11 +14,6 @@
     z-index: 104;
   }
 
-  &:hover &__actions {
-    visibility: visible;
-    opacity: 1;
-  }
-
   &__overlay {
     position: absolute;
     top: 0;
@@ -52,6 +47,11 @@
       visibility 0.2s ease-in-out,
       box-shadow 0.2s ease,
       border-color 0.2s ease;
+
+    &--hovered {
+      opacity: 1;
+      visibility: visible;
+    }
 
     &:hover {
       box-shadow: 0 5px 24px -2px rgba(205, 74, 188, 0.7);
@@ -107,9 +107,7 @@
     border: none;
 
     &__actions {
-      position: relative;
-      top: 0;
-      right: 0;
+      position: static;
     }
 
     &__title {

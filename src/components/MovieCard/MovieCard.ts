@@ -6,7 +6,7 @@ import { MediaItem } from '@/api/types'
 import closeIconSvg from '@/assets/icons/close.svg?raw'
 import plusIconSvg from '@/assets/icons/plus.svg?raw'
 import { router } from '@/main'
-import { effect } from '@/state/reactivity'
+import { effect, reactive } from '@/state/reactivity'
 import { store } from '@/state/store'
 import { applySmartTitleClamp } from '@/utils/clamp'
 
@@ -47,6 +47,8 @@ export function createMovieCard(props: MovieCardProps) {
   const cardImgContainer = movieCardEl.querySelector<HTMLElement>(
     '.movie-card__img-container'
   )!
+
+  const state = reactive({ actionsHovered: false })
 
   cardTitle.textContent = props.title
   cardTitle.title = props.title
@@ -218,20 +220,41 @@ export function createMovieCard(props: MovieCardProps) {
     }
   })
 
+  const unsubs: Array<() => void> = []
+
   if (!isDeleteOnly && !hasContextMenu) {
+    unsubs.push(
+      effect(() => {
+        actionBtn.setIcon(getActionIcon())
+        actionBtn.setType(isMovieInRoom(currentRoomId) ? 'secondary' : 'primary')
+      })
+    )
+  }
+
+  unsubs.push(
     effect(() => {
-      actionBtn.setIcon(getActionIcon())
-      actionBtn.setType(isMovieInRoom(currentRoomId) ? 'secondary' : 'primary')
+      cardActions.classList.toggle('movie-card__actions--hovered', state.actionsHovered)
     })
+  )
+
+  movieCardEl.addEventListener('mouseover', () => {
+    state.actionsHovered = true
+  })
+
+  function handleMouseLeave() {
+    if (contextMenu.getIsOpened()) {
+      return
+    }
+    state.actionsHovered = false
   }
 
   if (hasContextMenu) {
-    cardActions.addEventListener('mouseleave', () => {
-      if (store.roomsWithMovies.length) {
-        contextMenu.close()
-        return
+    movieCardEl.addEventListener('mouseleave', handleMouseLeave)
+    cardActions.addEventListener('mouseleave', handleMouseLeave)
+    document.addEventListener('click', () => {
+      if (!contextMenu.getIsOpened()) {
+        state.actionsHovered = false
       }
-      contextMenuEmpty.close()
     })
 
     actionBtn.element.appendChild(contextMenu.element)
