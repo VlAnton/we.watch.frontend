@@ -1,6 +1,6 @@
 import './MobileLayout.scss'
 
-import { createSidebar } from '@/components/Sidebar/Sidebar'
+import { createNavbar } from '@/components/Navbar/Navbar'
 
 export interface MobileLayoutInstance {
   element: HTMLElement
@@ -21,12 +21,12 @@ export function createMobileLayout(props: MainLayoutProps): MobileLayoutInstance
   const contentSlot = document.createElement('div')
   contentSlot.classList.add('mobile-layout__content')
 
-  const sidebar = createSidebar({
+  const navbar = createNavbar({
     onLogout: props.onLogout,
     onNavigateHome: props.onNavigateHome,
     getCurrentRoute: props.getCurrentRoute
   })
-  root.appendChild(sidebar.element)
+  root.appendChild(navbar.element)
   root.appendChild(contentSlot)
 
   return {
@@ -36,7 +36,7 @@ export function createMobileLayout(props: MainLayoutProps): MobileLayoutInstance
       contentSlot.appendChild(pageElement)
     },
     cleanup() {
-      sidebar.cleanup()
+      navbar.cleanup()
     }
   }
 }

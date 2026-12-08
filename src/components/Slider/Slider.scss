@@ -9,6 +9,7 @@
   display: flex;
   flex-direction: column;
   gap: 20px;
+  padding: 0 24px;
 
   @media (max-width: 1024px) {
     --visible-cards: 2;
@@ -24,7 +25,7 @@
   &__header {
     display: flex;
     position: absolute;
-    top: calc(50% - 75px);
+    top: 0;
     left: 0;
     right: 0;
     pointer-events: none;
@@ -33,7 +34,7 @@
     justify-content: space-between;
     gap: 16px;
 
-    height: 150px;
+    height: 100%;
     z-index: 107;
 
     opacity: 0;
@@ -75,7 +76,6 @@
     width: 36px;
     height: 100%;
     border: none;
-    border-radius: 16px 0 0 16px;
     color: $text-secondary;
     background: linear-gradient(
       0deg,
@@ -98,7 +98,6 @@
       opacity 0.2s ease;
 
     &:first-child {
-      border-radius: 0 16px 16px 0;
       transform: translateX(-8px);
     }
 
@@ -115,11 +114,9 @@
     @include mobile {
       width: 24px;
       font-size: 30px;
-      border-radius: 12px 0 0 12px;
       transform: none;
 
       &:first-child {
-        border-radius: 0 12px 12px 0;
         transform: none;
       }
     }
@@ -175,7 +172,7 @@
 
     .movie-card:hover {
       box-shadow: 0 6px 16px -4px rgba(205, 74, 188, 0.55);
-      transform: translateY(-2px);
+      transform: scale(1.01);
     }
   }
 }
