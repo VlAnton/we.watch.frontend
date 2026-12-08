@@ -97,8 +97,12 @@
       color 0.2s ease,
       opacity 0.2s ease;
 
-    &:first-child {
-      transform: translateX(-8px);
+    &--prev {
+      border-radius: 0 24px 24px 0;
+    }
+
+    &--next {
+      border-radius: 24px 0 0 24px;
     }
 
     &:hover:not(:disabled) {
@@ -112,7 +116,7 @@
     }
 
     @include mobile {
-      width: 24px;
+      width: 41px;
       font-size: 30px;
       transform: none;
 
