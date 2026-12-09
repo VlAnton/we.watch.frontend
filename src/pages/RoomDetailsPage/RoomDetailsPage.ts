@@ -72,8 +72,10 @@ export async function renderRoomDetailsPage() {
     true
   ) as HTMLElement
 
-  const pageHeaderEl = pageRoot.querySelector<HTMLElement>('.page__header')!
   const pageTitleEl = pageRoot.querySelector<HTMLElement>('.page__title')!
+  const roomActionsEl = pageRoot.querySelector<HTMLElement>(
+    '.room-details-page__actions'
+  )!
   const pageWatchlistEl = pageRoot.querySelector<HTMLElement>(
     '.room-details-page__watchlist'
   )!
@@ -130,8 +132,6 @@ export async function renderRoomDetailsPage() {
     })
   )
 
-  pageHeaderEl.appendChild(leaveBtn.element)
-
   const skeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
 
   const handleSearch = debounce((query: string) => {
@@ -159,7 +159,7 @@ export async function renderRoomDetailsPage() {
   const copyBtn = createIconButton({
     icon: copySvg,
     size: 'm',
-    type: 'outlined',
+    type: 'primary',
     async onClick() {
       if (state.room) {
         await navigator.clipboard.writeText(state.room?.code)
@@ -184,8 +184,9 @@ export async function renderRoomDetailsPage() {
       router.navigate(`/rooms/${roomId}/movies`)
     }
   })
+  roomActionsEl.appendChild(copyBtn.element)
+  roomActionsEl.appendChild(leaveBtn.element)
   pageFiltersEl.appendChild(searchField.element)
-  pageFiltersEl.appendChild(copyBtn.element)
 
   unsubs.push(
     effect(() => {

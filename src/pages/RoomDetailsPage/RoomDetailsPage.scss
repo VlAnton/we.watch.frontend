@@ -7,6 +7,15 @@
     gap: 40px;
   }
 
+  &__actions {
+    display: flex;
+    gap: 30px;
+
+    @include mobile {
+      gap: 12px;
+    }
+  }
+
   &__filters {
     display: flex;
     gap: 30px;
