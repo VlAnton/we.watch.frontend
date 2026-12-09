@@ -320,6 +320,7 @@ export function createMovieCard(props: MovieCardProps) {
       if (!currentRoomId || isStatusSubmitting) return
 
       isStatusSubmitting = true
+      statusButton.setLoading(true)
       state.actionsHovered = true
 
       const alreadyWatched = getMovieStatusInRoom(currentRoomId) === 'watched'
@@ -352,6 +353,7 @@ export function createMovieCard(props: MovieCardProps) {
         })
       } finally {
         isStatusSubmitting = false
+        statusButton.setLoading(false)
         syncHoverWithCursor()
       }
     }
@@ -396,6 +398,7 @@ export function createMovieCard(props: MovieCardProps) {
 
       if (!currentRoomId || isFavoritesSubmitting) return
       isFavoritesSubmitting = true
+      favoritesButton.setLoading(true)
       state.actionsHovered = true
 
       const shouldRemove = isDeleteOnly || isMovieInRoom(currentRoomId)
@@ -420,6 +423,7 @@ export function createMovieCard(props: MovieCardProps) {
         })
       } finally {
         isFavoritesSubmitting = false
+        favoritesButton.setLoading(false)
         syncHoverWithCursor()
       }
     }
