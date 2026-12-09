@@ -370,6 +370,9 @@ export async function renderMovieDetailsPage() {
   router.setBreadcrumbs(breadcrumbsEl, room?.name)
 
   try {
+    if (!store.roomsWithMovies) {
+      store.roomsWithMovies = await getUserRoomsWithMovies()
+    }
     const { success, data: movieDetails } = await getAction(movieId)
     if (!success) {
       throw new Error('попробуйте перезагрузить страницу')
@@ -387,7 +390,8 @@ export async function renderMovieDetailsPage() {
       movieId: movieDetails.movieId,
       title: movieDetails.title,
       posterPath: movieDetails.posterPath ?? '',
-      mediaType: movieDetails.mediaType
+      mediaType: movieDetails.mediaType,
+      status: 'to_watch'
     })
 
     pageTitleEl.textContent = movieDetails.title
