@@ -38,7 +38,7 @@ export interface RoomWatchlistItem extends MediaItem {
   movieId: number
   title: string
   posterPath: string
-  status: 'to_watch' | 'watched'
+  status: WatchStatus
   addedBy: number
   addedByUsername: string
   createdAt: string
@@ -70,3 +70,17 @@ export interface RateMediaPayload {
   mediaType?: 'movie' | 'tv'
   rating: number
 }
+
+export interface RateMediaResponse {
+  success: boolean
+  item: {
+    id: number
+    roomId: number
+    movieId: number
+    mediaType: 'movie' | 'tv'
+    title: string
+    status: WatchStatus
+  }
+}
+
+export type WatchStatus = 'to_watch' | 'watched'

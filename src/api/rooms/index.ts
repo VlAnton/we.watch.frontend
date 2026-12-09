@@ -3,6 +3,7 @@ import { MediaItem } from '../types'
 import {
   MediaRatingsResponse,
   RateMediaPayload,
+  RateMediaResponse,
   Room,
   RoomAddMediaItem,
   RoomDetailsResponse,
@@ -11,7 +12,8 @@ import {
   RoomsDeleteResponse,
   RoomsGetResponse,
   RoomsPostResponse,
-  RoomWithMovies
+  RoomWithMovies,
+  WatchStatus
 } from './types'
 
 export function createRoom(payload: RoomPayload) {
@@ -148,4 +150,22 @@ export function deleteMediaRatingInRoom(
 
 export function getRoomRecommendations(roomId: number) {
   return apiFetch<{ results: MediaItem[] }>(`/api/rooms/${roomId}/recommendations`)
+}
+
+export function updateMovieWatchStatus(
+  roomId: number,
+  movieId: number,
+  status: WatchStatus,
+  mediaType: 'movie' | 'tv' = 'movie'
+) {
+  return apiFetch<RateMediaResponse>(`/api/rooms/${roomId}/watchlist/${movieId}/status`, {
+    method: 'PATCH',
+    body: JSON.stringify({
+      status,
+      mediaType: mediaType === 'tv' ? 'tv' : 'movie'
+    }),
+    headers: {
+      'Content-Type': 'application/json'
+    }
+  })
 }

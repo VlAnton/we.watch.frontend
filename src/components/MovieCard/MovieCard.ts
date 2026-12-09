@@ -1,8 +1,14 @@
 import './MovieCard.scss'
 
-import { addToWatchlist, getUserRoomsWithMovies, removeFromWatchlist } from '@/api/rooms'
-import { RoomWithMovies } from '@/api/rooms/types'
+import {
+  addToWatchlist,
+  getUserRoomsWithMovies,
+  removeFromWatchlist,
+  updateMovieWatchStatus
+} from '@/api/rooms'
+import { RoomWithMovies, WatchStatus } from '@/api/rooms/types'
 import { MediaItem } from '@/api/types'
+import checkSvg from '@/assets/icons/check.svg?raw'
 import closeIconSvg from '@/assets/icons/close.svg?raw'
 import plusIconSvg from '@/assets/icons/plus.svg?raw'
 import { router } from '@/main'
@@ -36,11 +42,12 @@ export function createMovieCard(props: MovieCardProps) {
   const currentRoomId = router.params.roomId ? parseInt(router.params.roomId, 10) : null
   const isDeleteOnly = Boolean(props.deleteOnly)
   const hasContextMenu = !isDeleteOnly && Boolean(props.showContextMenu)
+  const safeMediaType: 'movie' | 'tv' = props.mediaType === 'tv' ? 'tv' : 'movie'
 
   movieCardEl.id = `movie-${props.movieId}`
   movieCardEl.href = currentRoomId
-    ? `/rooms/${currentRoomId}/movies/${props.movieId}?${props.mediaType}`
-    : `/movies/${props.movieId}?${props.mediaType}`
+    ? `/rooms/${currentRoomId}/movies/${props.movieId}?${safeMediaType}`
+    : `/movies/${props.movieId}?${safeMediaType}`
 
   const cardTitle = movieCardEl.querySelector<HTMLElement>('.card__title')!
   const cardActions = movieCardEl.querySelector<HTMLElement>('.movie-card__actions')!
@@ -48,7 +55,15 @@ export function createMovieCard(props: MovieCardProps) {
     '.movie-card__img-container'
   )!
 
-  const state = reactive({ actionsHovered: false })
+  const state = reactive({
+    actionsHovered: false
+  })
+
+  requestAnimationFrame(() => {
+    if (movieCardEl.matches(':hover')) {
+      state.actionsHovered = true
+    }
+  })
 
   cardTitle.textContent = props.title
   cardTitle.title = props.title
@@ -61,12 +76,24 @@ export function createMovieCard(props: MovieCardProps) {
   })
   cardImgContainer.appendChild(posterElement)
 
-  let isSubmitting = false
+  let isFavoritesSubmitting = false
+  let isStatusSubmitting = false
+
+  function getMovieInRoom(roomId: number | null) {
+    if (!roomId) return undefined
+    const targetRoom = store.roomsWithMovies.find((room) => room.id === roomId)
+    return targetRoom?.watchlist.find((movie) => movie.movieId === props.movieId)
+  }
 
   function isMovieInRoom(roomId: number | null): boolean {
-    if (!roomId) return false
-    const targetRoom = store.roomsWithMovies.find((room) => room.id === roomId)
-    return Boolean(targetRoom?.watchlist.some((movie) => movie.movieId === props.movieId))
+    return Boolean(getMovieInRoom(roomId))
+  }
+
+  function getMovieStatusInRoom(roomId: number | null): WatchStatus {
+    const movieInStore = getMovieInRoom(roomId)
+    if (movieInStore?.status) return movieInStore.status
+    if (roomId === currentRoomId && props.status) return props.status
+    return 'to_watch'
   }
 
   function getActionIcon(): string {
@@ -94,13 +121,13 @@ export function createMovieCard(props: MovieCardProps) {
 
       const target = event.target as HTMLElement | null
       const currentItem = target?.closest<HTMLElement>('.context-menu__item')
-      if (!currentItem || isSubmitting) return
+      if (!currentItem || isFavoritesSubmitting) return
 
       const roomId = Number(currentItem.dataset.roomId)
       const roomName = currentItem.textContent?.toLowerCase() ?? ''
       const alreadyInRoom = isMovieInRoom(roomId)
 
-      isSubmitting = true
+      isFavoritesSubmitting = true
       contextMenu.setItemLoading(currentItem, true)
 
       try {
@@ -122,8 +149,9 @@ export function createMovieCard(props: MovieCardProps) {
           title: alreadyInRoom ? 'ошибка удаления фильма' : 'ошибка добавления фильма'
         })
       } finally {
-        isSubmitting = false
+        isFavoritesSubmitting = false
         contextMenu.setItemLoading(currentItem, false)
+        syncHoverWithCursor()
       }
     }
   })
@@ -132,65 +160,243 @@ export function createMovieCard(props: MovieCardProps) {
     store.roomsWithMovies = await getUserRoomsWithMovies()
     if (hasContextMenu) {
       contextMenu.setItems(store.roomsWithMovies)
+      statusContextMenu.setItems(store.roomsWithMovies)
     }
     if (props.onRoomDelete) {
       props.onRoomDelete()
     }
   }
 
-  const createModal = createRoomModal({})
-  const createRoomBtn = createButton({
-    text: 'Создать комнату',
-    size: 's',
-    width: '100%',
-    type: 'primary',
-    onClick: () => createModal.open()
-  })
-  const contextMenuEmpty = createContextMenu({
-    renderItem(item: HTMLElement | string): HTMLElement {
-      if (typeof item === 'string') {
-        const p = document.createElement('p')
-        p.classList.add('context-menu__item--empty')
-        p.textContent = item
-        return p
-      } else {
+  function createEmptyRoomsMenu() {
+    const createModal = createRoomModal({})
+    const emptyMenu = createContextMenu({
+      renderItem(item: HTMLElement | string): HTMLElement {
+        if (typeof item === 'string') {
+          const p = document.createElement('p')
+          p.classList.add('context-menu__item--empty')
+          p.textContent = item
+          return p
+        }
         const div = document.createElement('div')
         div.classList.add('context-menu__item--empty')
         div.appendChild(item)
         return div
       }
+    })
+
+    const createRoomBtn = createButton({
+      text: 'Создать комнату',
+      size: 's',
+      width: '100%',
+      type: 'primary',
+      onClick: (e) => {
+        e?.preventDefault()
+        e?.stopPropagation()
+        emptyMenu.close()
+        syncHoverWithCursor()
+        createModal.open()
+      }
+    })
+
+    return {
+      menu: emptyMenu,
+      openWithPrompt(anchor?: HTMLElement | null) {
+        emptyMenu.setItems([
+          'для добавления фильма необходимо создать комнату',
+          createRoomBtn.element
+        ])
+        emptyMenu.open(anchor)
+        state.actionsHovered = true
+      }
+    }
+  }
+
+  const favoritesEmptyMenu = createEmptyRoomsMenu()
+  const statusEmptyMenu = createEmptyRoomsMenu()
+
+  const statusContextMenu = createContextMenu({
+    renderItem(room: RoomWithMovies) {
+      const movieInRoom = room.watchlist.find((movie) => movie.movieId === props.movieId)
+      const isWatched = movieInRoom?.status === 'watched'
+      const itemEl = document.createElement('div')
+      itemEl.className = 'context-menu__item'
+      itemEl.textContent = room.name
+      itemEl.dataset.roomId = String(room.id)
+
+      if (isWatched) {
+        itemEl.classList.add('context-menu__item--active')
+      }
+      return itemEl
+    },
+    async onSelect(event: MouseEvent) {
+      event.preventDefault()
+      event.stopPropagation()
+
+      const target = event.target as HTMLElement | null
+      const currentItem = target?.closest<HTMLElement>('.context-menu__item')
+      if (!currentItem || isStatusSubmitting) return
+
+      const roomId = Number(currentItem.dataset.roomId)
+      const inRoom = isMovieInRoom(roomId)
+      const alreadyWatched = getMovieStatusInRoom(roomId) === 'watched'
+      const nextStatus: WatchStatus = alreadyWatched ? 'to_watch' : 'watched'
+
+      isStatusSubmitting = true
+      statusContextMenu.setItemLoading(currentItem, true)
+
+      try {
+        if (!inRoom) {
+          await addToWatchlist(props, roomId)
+        }
+
+        const res = await updateMovieWatchStatus(
+          roomId,
+          props.movieId,
+          nextStatus,
+          safeMediaType
+        )
+        const isNowWatched = res.item.status === 'watched'
+
+        toast.success(
+          isNowWatched
+            ? `фильм «${res.item.title.toLowerCase()}» успешно просмотрен`
+            : `фильм «${res.item.title.toLowerCase()}» успешно помечен как непросмотренный`
+        )
+
+        await syncRoomsState()
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message.toLowerCase() : 'ошибка сети'
+        toast.error(message, {
+          title: 'ошибка выставления статуса'
+        })
+      } finally {
+        isStatusSubmitting = false
+        statusContextMenu.setItemLoading(currentItem, false)
+        syncHoverWithCursor()
+      }
     }
   })
 
-  const actionBtn = createIconButton({
-    icon: getActionIcon(),
+  const statusButton = createIconButton({
+    icon: checkSvg,
     size: 's',
-    type: 'primary',
+    type:
+      getMovieStatusInRoom(currentRoomId) === 'watched' && !hasContextMenu
+        ? 'secondary'
+        : 'primary',
     async onClick(event) {
       event?.preventDefault()
       event?.stopPropagation()
 
       if (hasContextMenu) {
-        const isOpening = contextMenu.element.style.display !== 'flex'
-        if (isOpening && store.roomsWithMovies.length) {
-          contextMenu.setItems(store.roomsWithMovies)
-          contextMenu.open()
-        } else if (isOpening && !store.roomsWithMovies.length) {
-          contextMenuEmpty.setItems([
-            'для добавления фильма необходимо создать комнату',
-            createRoomBtn.element
-          ])
-          contextMenuEmpty.open()
+        contextMenu.close()
+        favoritesEmptyMenu.menu.close()
+
+        const isOpening =
+          !statusContextMenu.getIsOpened() && !statusEmptyMenu.menu.getIsOpened()
+
+        if (!isOpening) {
+          statusContextMenu.close()
+          statusEmptyMenu.menu.close()
+          syncHoverWithCursor()
+          return
+        }
+
+        state.actionsHovered = true
+
+        if (store.roomsWithMovies.length === 0) {
+          store.roomsWithMovies = await getUserRoomsWithMovies()
+        }
+
+        if (store.roomsWithMovies.length) {
+          statusContextMenu.setItems(store.roomsWithMovies)
+          statusContextMenu.open(statusButton.element)
         } else {
-          contextMenu.close()
+          statusEmptyMenu.openWithPrompt(statusButton.element)
         }
         return
       }
 
-      if (!currentRoomId || isSubmitting) return
-      isSubmitting = true
-      actionBtn.setLoading(true)
-      actionBtn.element.disabled = true
+      if (!currentRoomId || isStatusSubmitting) return
+
+      isStatusSubmitting = true
+      state.actionsHovered = true
+
+      const alreadyWatched = getMovieStatusInRoom(currentRoomId) === 'watched'
+      const nextStatus: WatchStatus = alreadyWatched ? 'to_watch' : 'watched'
+
+      try {
+        if (!isMovieInRoom(currentRoomId)) {
+          await addToWatchlist(props, currentRoomId)
+        }
+
+        const res = await updateMovieWatchStatus(
+          currentRoomId,
+          props.movieId,
+          nextStatus,
+          safeMediaType
+        )
+        const isNowWatched = res.item.status === 'watched'
+
+        toast.success(
+          isNowWatched
+            ? `фильм «${res.item.title.toLowerCase()}» успешно просмотрен`
+            : `фильм «${res.item.title.toLowerCase()}» успешно помечен как непросмотренный`
+        )
+
+        await syncRoomsState()
+      } catch (err) {
+        const message = err instanceof Error ? err.message.toLowerCase() : 'ошибка сети'
+        toast.error(message, {
+          title: 'ошибка выставления статуса'
+        })
+      } finally {
+        isStatusSubmitting = false
+        syncHoverWithCursor()
+      }
+    }
+  })
+
+  const favoritesButton = createIconButton({
+    icon: getActionIcon(),
+    size: 's',
+    type: props.deleteOnly ? 'secondary' : 'primary',
+    async onClick(event) {
+      event?.preventDefault()
+      event?.stopPropagation()
+
+      if (hasContextMenu) {
+        statusContextMenu.close()
+        statusEmptyMenu.menu.close()
+
+        const isOpening =
+          !contextMenu.getIsOpened() && !favoritesEmptyMenu.menu.getIsOpened()
+
+        if (!isOpening) {
+          contextMenu.close()
+          favoritesEmptyMenu.menu.close()
+          syncHoverWithCursor()
+          return
+        }
+
+        state.actionsHovered = true
+
+        if (store.roomsWithMovies.length === 0) {
+          store.roomsWithMovies = await getUserRoomsWithMovies()
+        }
+
+        if (store.roomsWithMovies.length) {
+          contextMenu.setItems(store.roomsWithMovies)
+          contextMenu.open(favoritesButton.element)
+        } else {
+          favoritesEmptyMenu.openWithPrompt(favoritesButton.element)
+        }
+        return
+      }
+
+      if (!currentRoomId || isFavoritesSubmitting) return
+      isFavoritesSubmitting = true
+      state.actionsHovered = true
 
       const shouldRemove = isDeleteOnly || isMovieInRoom(currentRoomId)
 
@@ -213,56 +419,109 @@ export function createMovieCard(props: MovieCardProps) {
           title: shouldRemove ? 'ошибка удаления фильма' : 'ошибка добавления фильма'
         })
       } finally {
-        isSubmitting = false
-        actionBtn.setLoading(false)
-        actionBtn.element.disabled = false
+        isFavoritesSubmitting = false
+        syncHoverWithCursor()
       }
     }
   })
+
+  contextMenu.setAnchor(favoritesButton.element)
+  favoritesEmptyMenu.menu.setAnchor(favoritesButton.element)
+  statusContextMenu.setAnchor(statusButton.element)
+  statusEmptyMenu.menu.setAnchor(statusButton.element)
+
+  function isAnyMenuOpened() {
+    return (
+      contextMenu.getIsOpened() ||
+      statusContextMenu.getIsOpened() ||
+      favoritesEmptyMenu.menu.getIsOpened() ||
+      statusEmptyMenu.menu.getIsOpened()
+    )
+  }
+
+  function syncHoverWithCursor() {
+    if (isAnyMenuOpened() || isStatusSubmitting || isFavoritesSubmitting) {
+      state.actionsHovered = true
+      return
+    }
+    state.actionsHovered = movieCardEl.matches(':hover')
+  }
 
   const unsubs: Array<() => void> = []
 
   if (!isDeleteOnly && !hasContextMenu) {
     unsubs.push(
       effect(() => {
-        actionBtn.setIcon(getActionIcon())
-        actionBtn.setType(isMovieInRoom(currentRoomId) ? 'secondary' : 'primary')
+        favoritesButton.setIcon(getActionIcon())
+        favoritesButton.setType(isMovieInRoom(currentRoomId) ? 'secondary' : 'primary')
+      })
+    )
+  }
+
+  if (!hasContextMenu) {
+    unsubs.push(
+      effect(() => {
+        const isWatched = getMovieStatusInRoom(currentRoomId) === 'watched'
+        statusButton.setType(isWatched ? 'secondary' : 'primary')
+        movieCardEl.classList.toggle('movie-card--watched', isWatched)
       })
     )
   }
 
   unsubs.push(
     effect(() => {
-      cardActions.classList.toggle('movie-card__actions--hovered', state.actionsHovered)
-    })
-  )
-
-  movieCardEl.addEventListener('mouseover', () => {
-    state.actionsHovered = true
-  })
-
-  function handleMouseLeave() {
-    if (contextMenu.getIsOpened()) {
-      return
-    }
-    state.actionsHovered = false
-  }
-
-  if (hasContextMenu) {
-    movieCardEl.addEventListener('mouseleave', handleMouseLeave)
-    cardActions.addEventListener('mouseleave', handleMouseLeave)
-    document.addEventListener('click', () => {
-      if (!contextMenu.getIsOpened()) {
+      const menuOpened = isAnyMenuOpened()
+      if (menuOpened) {
+        state.actionsHovered = true
+      } else if (
+        !movieCardEl.matches(':hover') &&
+        !isStatusSubmitting &&
+        !isFavoritesSubmitting
+      ) {
         state.actionsHovered = false
       }
     })
+  )
 
-    actionBtn.element.appendChild(contextMenu.element)
-    actionBtn.element.appendChild(contextMenuEmpty.element)
-  }
+  unsubs.push(
+    effect(() => {
+      cardActions.classList.toggle('movie-card__actions--hovered', state.actionsHovered)
+      movieCardEl.classList.toggle('movie-card--hovered', state.actionsHovered)
+    })
+  )
+
+  let preventNextCardClick = false
+
+  movieCardEl.addEventListener(
+    'pointerdown',
+    () => {
+      preventNextCardClick = isAnyMenuOpened()
+    },
+    true
+  )
+
+  movieCardEl.addEventListener('click', (event) => {
+    if (preventNextCardClick || isAnyMenuOpened()) {
+      preventNextCardClick = false
+      event.preventDefault()
+      event.stopPropagation()
+    }
+  })
+
+  movieCardEl.addEventListener('mouseenter', () => {
+    state.actionsHovered = true
+  })
+
+  movieCardEl.addEventListener('mouseleave', () => {
+    if (isAnyMenuOpened() || isStatusSubmitting || isFavoritesSubmitting) {
+      return
+    }
+    state.actionsHovered = false
+  })
 
   if (!props.viewOnly) {
-    cardActions.appendChild(actionBtn.element)
+    cardActions.appendChild(favoritesButton.element)
+    cardActions.appendChild(statusButton.element)
   }
 
   return movieCardEl

@@ -1,3 +1,5 @@
+import { WatchStatus } from './rooms/types'
+
 export interface TMDBSearchResponse<T> {
   page: number
   results: T[]
@@ -6,6 +8,7 @@ export interface TMDBSearchResponse<T> {
 }
 
 export interface MediaItem {
+  status: WatchStatus
   movieId: number
   title: string
   posterPath: string

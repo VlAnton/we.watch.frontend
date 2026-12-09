@@ -12,8 +12,28 @@
   overflow: hidden;
   border: none;
 
-  &:hover {
+  &__watched-overlay {
+    display: none;
+  }
+
+  &--watched .movie-card__watched-overlay {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    border-radius: 24px;
+
+    background: rgba(#fff, 0.3);
+    z-index: 3;
+  }
+
+  &:hover,
+  &--hovered {
     z-index: 104;
+    transform: scale(1.01, 1.03);
+    box-shadow: 0 9px 26px -7px rgba(205, 74, 188, 0.5);
   }
 
   &__overlay {

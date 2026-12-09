@@ -7,6 +7,7 @@ import { setIcon } from '@/utils/setIcon'
 
 interface ContextMenuProps<T> {
   width?: string | 'anchor'
+  anchor?: HTMLElement | null
   renderItem?: (item: T) => HTMLElement
   onSelect?: (event: MouseEvent) => void | Promise<void>
 }
@@ -15,7 +16,8 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
   const contextMenu = document.createElement('div')
   contextMenu.className = 'context-menu'
 
-  let anchorEl: HTMLElement | null = null
+  let anchorEl: HTMLElement | null = props.anchor ?? null
+  let currentPlacement: 'bottom' | 'top' | null = null
 
   const state = reactive({
     opened: false,
@@ -23,7 +25,14 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     isLoading: false
   })
 
-  function updatePosition() {
+  function updatePosition(preservePlacement = false) {
+    if (
+      !anchorEl &&
+      contextMenu.parentElement &&
+      contextMenu.parentElement !== document.body
+    ) {
+      anchorEl = contextMenu.parentElement
+    }
     if (!anchorEl) return
 
     const anchorRect = anchorEl.getBoundingClientRect()
@@ -48,8 +57,15 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
       Math.min(left, window.innerWidth - viewportPadding - menuRect.width)
     )
 
+    if (!preservePlacement || !currentPlacement) {
+      currentPlacement =
+        anchorRect.bottom + gap + menuRect.height <= window.innerHeight - viewportPadding
+          ? 'bottom'
+          : 'top'
+    }
+
     let top =
-      anchorRect.bottom + gap + menuRect.height <= window.innerHeight - viewportPadding
+      currentPlacement === 'bottom'
         ? anchorRect.bottom + gap
         : anchorRect.top - gap - menuRect.height
 
@@ -107,18 +123,21 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
   unsubs.push(
     effect(() => {
       if (state.opened) {
-        if (!anchorEl && contextMenu.parentElement) {
+        if (
+          !anchorEl &&
+          contextMenu.parentElement &&
+          contextMenu.parentElement !== document.body
+        ) {
           anchorEl = contextMenu.parentElement
         }
         if (contextMenu.parentElement !== document.body) {
           document.body.appendChild(contextMenu)
         }
         contextMenu.style.display = 'flex'
-        requestAnimationFrame(() => {
-          if (state.opened) updatePosition()
-        })
+        updatePosition(false)
       } else {
         contextMenu.style.display = 'none'
+        currentPlacement = null
       }
     })
   )
@@ -133,7 +152,7 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     effect(() => {
       void store.isMobile
       if (state.opened) {
-        updatePosition()
+        updatePosition(true)
       }
     })
   )
@@ -149,9 +168,7 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
       contextMenu.appendChild(fragment)
 
       if (state.opened) {
-        requestAnimationFrame(() => {
-          if (state.opened) updatePosition()
-        })
+        updatePosition(true)
       }
     })
   )
@@ -172,6 +189,9 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
 
   return {
     element: contextMenu,
+    setAnchor(element: HTMLElement | null) {
+      anchorEl = element
+    },
     setItems(items: T[]) {
       state.items = items
     },
@@ -182,7 +202,10 @@ export function createContextMenu<T>(props: ContextMenuProps<T>) {
     getIsOpened() {
       return state.opened
     },
-    open() {
+    open(anchor?: HTMLElement | null) {
+      if (anchor !== undefined) {
+        anchorEl = anchor
+      }
       state.opened = true
     },
     close() {
