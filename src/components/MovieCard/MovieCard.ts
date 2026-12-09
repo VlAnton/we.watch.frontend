@@ -54,6 +54,7 @@ export function createMovieCard(props: MovieCardProps) {
   const cardImgContainer = movieCardEl.querySelector<HTMLElement>(
     '.movie-card__img-container'
   )!
+  const cardWatchedBadge = movieCardEl.querySelector<HTMLElement>('.movie-card__status')!
 
   const state = reactive({
     actionsHovered: false
@@ -468,6 +469,10 @@ export function createMovieCard(props: MovieCardProps) {
         const isWatched = getMovieStatusInRoom(currentRoomId) === 'watched'
         statusButton.setType(isWatched ? 'secondary' : 'primary')
         movieCardEl.classList.toggle('movie-card--watched', isWatched)
+        if (getMovieStatusInRoom(currentRoomId) === 'watched') {
+          cardWatchedBadge.style.display = 'block'
+          console.log(cardWatchedBadge)
+        }
       })
     )
   }
