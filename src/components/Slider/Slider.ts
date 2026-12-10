@@ -3,11 +3,12 @@ import './Slider.scss'
 import { MediaItem } from '@/api/types'
 import { createMovieCard } from '@/components/MovieCard/MovieCard'
 import { createSkeleton } from '@/components/Skeleton/Skeleton'
+import { store } from '@/state/store'
 
 import sliderTemplate from './Slider.html?raw'
 
 export interface SliderProps {
-  items?: MediaItem[]
+  items?: MediaItem[] | null
   showContextMenu?: boolean
   deleteOnly?: boolean
 }
@@ -31,7 +32,7 @@ export function createSlider(props: SliderProps) {
   function getVisibleCardsCount(): number {
     const raw = getComputedStyle(sliderEl).getPropertyValue('--visible-cards').trim()
     const count = parseInt(raw, 10)
-    return Number.isFinite(count) && count > 0 ? count : 3
+    return Number.isFinite(count) && count > 0 ? count : 4
   }
 
   function updateArrowsState() {
@@ -82,7 +83,7 @@ export function createSlider(props: SliderProps) {
   function showSkeletons() {
     trackEl.innerHTML = ''
     const count = getVisibleCardsCount()
-    const baseSkeleton = createSkeleton({ height: '420px' })
+    const baseSkeleton = createSkeleton({ height: store.isMobile ? '105px' : '550px' })
 
     const fragment = document.createDocumentFragment()
     for (let i = 0; i < count; i++) {

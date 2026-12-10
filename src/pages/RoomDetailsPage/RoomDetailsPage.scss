@@ -9,22 +9,14 @@
 
   &__actions {
     display: flex;
-    gap: 30px;
-
-    @include mobile {
-      gap: 12px;
-    }
+    gap: 12px;
   }
 
   &__filters {
     display: flex;
-    gap: 30px;
+    gap: 12px;
     width: 100%;
     align-items: flex-end;
-
-    @include mobile {
-      gap: 12px;
-    }
   }
 
   &__watchlist {

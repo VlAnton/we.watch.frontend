@@ -17,14 +17,20 @@
   }
 
   &--watched .movie-card__watched-overlay {
-    display: block;
     position: absolute;
     top: 0;
     left: 0;
+
+    display: flex;
+    font-size: 44px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: $text-tertiary;
+
     height: 100%;
     width: 100%;
     border-radius: 24px;
-
     background: linear-gradient(
       135deg,
       $skeleton-base-transparent 0%,
@@ -33,7 +39,15 @@
       $skeleton-base-transparent 100%,
       $skeleton-base-transparent 100%
     );
-    z-index: 3;
+    z-index: 5;
+
+    @include mobile {
+      font-size: 33px;
+    }
+  }
+
+  &--watched .movie-card__title {
+    color: rgba($text-tertiary, 0.6);
   }
 
   &:hover,
@@ -125,26 +139,6 @@
     overflow-wrap: normal;
 
     z-index: 3;
-  }
-
-  &__status {
-    position: absolute;
-    bottom: 16px;
-    right: 16px;
-
-    display: none;
-    padding: 2px 8px;
-    margin: 0;
-    background-color: rgba($skeleton-base, 0.6);
-    color: $text-tertiary;
-    font-size: 14px;
-    border-radius: 6px;
-
-    z-index: 4;
-
-    @include mobile {
-      font-size: 11px;
-    }
   }
 
   @include mobile {

@@ -141,7 +141,7 @@ export function renderRoomDetailsPage() {
   const leaveBtn = createIconButton({
     icon: state.isRoomOwner ? deleteSvg : leaveSvg,
     size: 'm',
-    type: 'primary',
+    type: 'secondary',
     onClick() {
       const confirmModal = createConfirmModal({
         title: state.isRoomOwner
