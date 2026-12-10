@@ -29,37 +29,10 @@ import pageTemplate from './RoomDetailsPage.html?raw'
 const pageTemplateEl = document.createElement('template')
 pageTemplateEl.innerHTML = pageTemplate
 
-export async function renderRoomDetailsPage() {
-  async function setWatchList(query: string = '') {
-    const roomDetailsData = await getRoomDetails(roomId, query)
-    state.room = roomDetailsData.room as RoomWithMovies
-    const roomWatchlist = roomDetailsData.watchlist
-    if (roomWatchlist.length > 0) {
-      pageWatchlistEl.innerHTML = ''
-      pageWatchlistEl.style.display = 'grid'
-      pageEmptyEl.style.display = 'none'
-      const fragment = document.createDocumentFragment()
-      roomWatchlist.forEach((movie) => {
-        const movieCard = createMovieCard({
-          ...movie,
-          deleteOnly: true,
-          async onRoomDelete() {
-            await setWatchList()
-          }
-        })
-        fragment.appendChild(movieCard)
-      })
-      pageWatchlistEl.appendChild(fragment)
-    } else {
-      pageWatchlistEl.style.display = 'none'
-      pageEmptyEl.style.display = 'flex'
-      if (query.length > 0) {
-        pageEmptyTextEl.textContent = `по запросу «${query}» ничего не найдено`
-      }
-    }
-  }
-
+export function renderRoomDetailsPage() {
   const unsubs: Array<() => void> = []
+  let abortController: AbortController | null = null
+  let isUnmounted = false
 
   const roomId = parseInt(router.params.roomId, 10)
 
@@ -90,33 +63,110 @@ export async function renderRoomDetailsPage() {
 
   router.setBreadcrumbs(breadcrumbsEl)
 
-  const confirmModal = createConfirmModal({
-    title: state.isRoomOwner
-      ? 'вы уверены что хотите удалить комнату?'
-      : 'вы уверены что хотите выйти из комнаты?',
-    confirmText: state.isRoomOwner ? 'удалить' : 'выйти',
-    size: store.isMobile ? 'm' : 'l',
-    async onConfirm() {
-      try {
-        if (state.isRoomOwner) {
-          await deleteRoom(roomId)
-        } else {
-          await leaveRoom(roomId)
-        }
-        router.navigate('/rooms?my')
-      } catch (err) {
-        toast.error(err instanceof Error ? err?.message : 'не удалось выйти из комнаты', {
-          title: 'ошибка'
-        })
-      }
+  const skeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
+
+  function showSkeletons() {
+    pageEmptyEl.style.display = 'none'
+    pageWatchlistEl.style.display = 'grid'
+    const count = store.isMobile ? 2 : 4
+    const fragment = document.createDocumentFragment()
+    for (let i = 0; i < count; i++) {
+      fragment.appendChild(skeleton.cloneNode(true))
     }
-  })
+    pageWatchlistEl.innerHTML = ''
+    pageWatchlistEl.appendChild(fragment)
+  }
+
+  async function setWatchList(query: string = '', syncGlobalRooms = false) {
+    abortController?.abort()
+    abortController = new AbortController()
+
+    showSkeletons()
+
+    try {
+      const roomDetailsData = await getRoomDetails(roomId, query)
+      if (isUnmounted) return
+
+      state.room = roomDetailsData.room as RoomWithMovies
+      const roomWatchlist = roomDetailsData.watchlist
+
+      if (roomWatchlist.length > 0) {
+        pageWatchlistEl.innerHTML = ''
+        pageWatchlistEl.style.display = 'grid'
+        pageEmptyEl.style.display = 'none'
+
+        const fragment = document.createDocumentFragment()
+        roomWatchlist.forEach((movie) => {
+          const movieCard = createMovieCard({
+            ...movie,
+            deleteOnly: true,
+            async onRoomDelete() {
+              const currentQuery =
+                searchField.element.querySelector('input')?.value.trim() ?? ''
+              await setWatchList(currentQuery, true)
+            }
+          })
+          fragment.appendChild(movieCard)
+        })
+        pageWatchlistEl.appendChild(fragment)
+      } else {
+        pageWatchlistEl.style.display = 'none'
+        pageEmptyEl.style.display = 'flex'
+        pageEmptyTextEl.textContent =
+          query.length > 0
+            ? `по запросу «${query}» ничего не найдено`
+            : 'в этой комнате пока нет фильмов'
+      }
+
+      if (syncGlobalRooms) {
+        getUserRoomsWithMovies()
+          .then((rooms) => {
+            if (!isUnmounted) store.roomsWithMovies = rooms
+          })
+          .catch(() => {})
+      }
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') return
+      if (isUnmounted) return
+
+      pageWatchlistEl.innerHTML = ''
+      toast.error(err instanceof Error ? err.message.toLowerCase() : 'ошибка сети', {
+        title: 'ошибка при загрузке комнаты'
+      })
+    } finally {
+      abortController = null
+    }
+  }
 
   const leaveBtn = createIconButton({
     icon: state.isRoomOwner ? deleteSvg : leaveSvg,
     size: 'm',
     type: 'primary',
-    async onClick() {
+    onClick() {
+      const confirmModal = createConfirmModal({
+        title: state.isRoomOwner
+          ? 'вы уверены что хотите удалить комнату?'
+          : 'вы уверены что хотите выйти из комнаты?',
+        confirmText: state.isRoomOwner ? 'удалить' : 'выйти',
+        size: store.isMobile ? 'm' : 'l',
+        async onConfirm() {
+          try {
+            if (state.isRoomOwner) {
+              await deleteRoom(roomId)
+            } else {
+              await leaveRoom(roomId)
+            }
+            router.navigate('/rooms?my')
+          } catch (err) {
+            toast.error(
+              err instanceof Error ? err?.message : 'не удалось выйти из комнаты',
+              {
+                title: 'ошибка'
+              }
+            )
+          }
+        }
+      })
       confirmModal.open()
     }
   })
@@ -127,12 +177,10 @@ export async function renderRoomDetailsPage() {
 
       state.isRoomOwner = store.user?.id === state.room.createdBy
       pageTitleEl.textContent = state.room.name
-      setCurrentBreadcrumb(breadcrumbsEl, `комната «${state.room.name}»`)
+      setCurrentBreadcrumb(breadcrumbsEl, `комната «${state.room.name.toLowerCase()}»`)
       leaveBtn.setIcon(state.isRoomOwner ? deleteSvg : leaveSvg)
     })
   )
-
-  const skeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
 
   const handleSearch = debounce((query: string) => {
     setWatchList(query)
@@ -145,28 +193,23 @@ export async function renderRoomDetailsPage() {
     required: false,
     type: 'text',
     onInput(value) {
-      pageEmptyEl.style.display = 'none'
-      pageWatchlistEl.style.display = 'grid'
-      const fragment = document.createDocumentFragment()
-      for (let i = 0; i < 4; i++) {
-        fragment.appendChild(skeleton.cloneNode(true))
-      }
-      pageWatchlistEl.innerHTML = ''
-      pageWatchlistEl.appendChild(fragment)
-      handleSearch(value)
+      showSkeletons()
+      handleSearch(value.trim())
     }
   })
+
   const copyBtn = createIconButton({
     icon: copySvg,
     size: 'm',
     type: 'primary',
     async onClick() {
-      if (state.room) {
-        await navigator.clipboard.writeText(state.room?.code)
+      if (state.room?.code) {
+        await navigator.clipboard.writeText(state.room.code)
         toast.success('код скопирован')
       }
     }
   })
+
   const toMoviesCatalogBtn = createButton({
     text: 'добавить фильм',
     size: 'm',
@@ -176,6 +219,7 @@ export async function renderRoomDetailsPage() {
       router.navigate(`/rooms/${roomId}/movies`)
     }
   })
+
   const toMoviesCatalogIconBtn = createIconButton({
     size: 'm',
     type: 'outlined',
@@ -184,6 +228,7 @@ export async function renderRoomDetailsPage() {
       router.navigate(`/rooms/${roomId}/movies`)
     }
   })
+
   roomActionsEl.appendChild(copyBtn.element)
   roomActionsEl.appendChild(leaveBtn.element)
   pageFiltersEl.appendChild(searchField.element)
@@ -191,25 +236,22 @@ export async function renderRoomDetailsPage() {
   unsubs.push(
     effect(() => {
       if (store.isMobile) {
+        toMoviesCatalogBtn.element.remove()
         pageFiltersEl.appendChild(toMoviesCatalogIconBtn.element)
       } else {
+        toMoviesCatalogIconBtn.element.remove()
         pageFiltersEl.appendChild(toMoviesCatalogBtn.element)
       }
     })
   )
 
-  try {
-    await setWatchList()
-    store.roomsWithMovies = await getUserRoomsWithMovies()
-  } catch (err) {
-    toast.error(err instanceof Error ? err.message.toLowerCase() : 'ошибка сети', {
-      title: 'ошибка при загрузке комнаты'
-    })
-  }
+  setWatchList()
 
   return {
     element: pageRoot,
     cleanup: () => {
+      isUnmounted = true
+      abortController?.abort()
       unsubs.forEach((unsub) => unsub())
       handleSearch.cancel()
     }

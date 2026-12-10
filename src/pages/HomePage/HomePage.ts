@@ -9,7 +9,7 @@ import pageTemplate from './HomePage.html?raw'
 const pageTemplateEl = document.createElement('template')
 pageTemplateEl.innerHTML = pageTemplate
 
-export async function renderHomePage() {
+export function renderHomePage() {
   const pageRoot = pageTemplateEl.content.firstElementChild!.cloneNode(
     true
   ) as HTMLElement
@@ -62,7 +62,7 @@ export async function renderHomePage() {
     pageRoot.appendChild(fragment)
   }
 
-  await getRoomsRecommendations()
+  getRoomsRecommendations()
 
   return {
     element: pageRoot,

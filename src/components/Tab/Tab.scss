@@ -11,19 +11,7 @@
     margin: 0;
   }
 
-  &:is(button) {
-    background-color: $background-primary;
-    color: $border;
-    border: 1px solid $border;
-
-    &.tab--active,
-    &:hover {
-      background-color: $border-hovered;
-      color: $background-primary;
-    }
-  }
-
-  &:is(a) {
+  &.link {
     transition: transform 0.2s ease;
 
     &::after {
@@ -50,6 +38,7 @@
 
     @include mobile {
       justify-content: flex-start;
+
       &::after {
         bottom: -4px;
       }
@@ -58,6 +47,15 @@
       &:hover {
         transform: scale(1);
       }
+    }
+  }
+
+  &.button {
+    border: 1px solid $border;
+    color: $text-primary;
+    &.tab--active {
+      background-color: $button;
+      color: $text-tertiary;
     }
   }
 }

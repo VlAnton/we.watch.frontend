@@ -1,4 +1,4 @@
-const TMDB_IMAGE_BASE = 'https://image.tmdb.org/t/p'
+const TMDB_IMAGE_BASE = '/tmdb-img'
 
 export type PosterSize = 'w92' | 'w154' | 'w185' | 'w342' | 'w500' | 'w780' | 'original'
 
@@ -13,7 +13,7 @@ export function getPosterUrl(
   size: PosterSize = 'w342'
 ): string {
   if (!path) {
-    return '/images/empty_poster.webp'
+    return '/placeholder-poster.png'
   }
 
   const cleanPath = path.startsWith('/') ? path : `/${path}`
@@ -25,7 +25,7 @@ export function getBackdropUrl(
   size: BackdropSize = 'w1280'
 ): string {
   if (!path) {
-    return '/images/empty_poster.webp'
+    return '/placeholder-backdrop.png'
   }
 
   const cleanPath = path.startsWith('/') ? path : `/${path}`

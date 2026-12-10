@@ -44,7 +44,7 @@ const MOVIE_INFO_FIELDS = [
 const pageTemplateEl = document.createElement('template')
 pageTemplateEl.innerHTML = pageTemplate
 
-export async function renderMovieDetailsPage() {
+export function renderMovieDetailsPage() {
   const pageRoot = pageTemplateEl.content.firstElementChild!.cloneNode(
     true
   ) as HTMLElement
@@ -329,6 +329,63 @@ export async function renderMovieDetailsPage() {
     }
   }
 
+  async function fetchMovieDetails() {
+    let room
+
+    if (roomId) {
+      try {
+        const roomDetails = await getRoomDetails(roomId)
+        room = roomDetails.room
+      } catch (err: unknown) {
+        console.error(err instanceof Error ? err.message : err)
+      }
+    }
+    router.setBreadcrumbs(breadcrumbsEl, room?.name)
+
+    try {
+      if (!store.roomsWithMovies) {
+        store.roomsWithMovies = await getUserRoomsWithMovies()
+      }
+      const { success, data: movieDetails } = await getAction(movieId)
+      if (!success) {
+        throw new Error('попробуйте перезагрузить страницу')
+      }
+
+      setCurrentBreadcrumb(breadcrumbsEl, movieDetails.title.toLowerCase())
+
+      const posterEl = createPoster({
+        posterPath: movieDetails.posterPath,
+        title: movieDetails.title,
+        targetSize: 'w500'
+      })
+
+      setMovieActions({
+        movieId: movieDetails.movieId,
+        title: movieDetails.title,
+        posterPath: movieDetails.posterPath ?? '',
+        mediaType: movieDetails.mediaType,
+        status: 'to_watch'
+      })
+
+      pageTitleEl.textContent = movieDetails.title
+      pageOverviewEl.textContent = movieDetails.overview
+      pageOriginalTitleEl.textContent = movieDetails.originalTitle
+      posterContainerEl.appendChild(posterEl)
+      setCast(movieDetails.cast)
+      setRating(
+        movieDetails.rating,
+        movieDetails.votes,
+        movieDetails.movieId,
+        movieDetails.mediaType
+      )
+      setMovieInfo(movieDetails)
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : 'ошибка сети', {
+        title: 'ошибка загрузки данных о фильме'
+      })
+    }
+  }
+
   function setMovieInfo(movieDetails: TMDBMediaDetails['data']) {
     const fragment = document.createDocumentFragment()
     MOVIE_INFO_FIELDS.forEach(([field, title]) => {
@@ -357,60 +414,7 @@ export async function renderMovieDetailsPage() {
   const movieId = parseInt(router.params.movieId, 10)
   const getAction = router.query.has('tv') ? getTMDBTvShowDetails : getTMDBMovieDetails
 
-  let room
-
-  if (roomId) {
-    try {
-      const roomDetails = await getRoomDetails(roomId)
-      room = roomDetails.room
-    } catch (err: unknown) {
-      console.error(err instanceof Error ? err.message : err)
-    }
-  }
-  router.setBreadcrumbs(breadcrumbsEl, room?.name)
-
-  try {
-    if (!store.roomsWithMovies) {
-      store.roomsWithMovies = await getUserRoomsWithMovies()
-    }
-    const { success, data: movieDetails } = await getAction(movieId)
-    if (!success) {
-      throw new Error('попробуйте перезагрузить страницу')
-    }
-
-    setCurrentBreadcrumb(breadcrumbsEl, movieDetails.title.toLowerCase())
-
-    const posterEl = createPoster({
-      posterPath: movieDetails.posterPath,
-      title: movieDetails.title,
-      targetSize: 'w500'
-    })
-
-    setMovieActions({
-      movieId: movieDetails.movieId,
-      title: movieDetails.title,
-      posterPath: movieDetails.posterPath ?? '',
-      mediaType: movieDetails.mediaType,
-      status: 'to_watch'
-    })
-
-    pageTitleEl.textContent = movieDetails.title
-    pageOverviewEl.textContent = movieDetails.overview
-    pageOriginalTitleEl.textContent = movieDetails.originalTitle
-    posterContainerEl.appendChild(posterEl)
-    setCast(movieDetails.cast)
-    setRating(
-      movieDetails.rating,
-      movieDetails.votes,
-      movieDetails.movieId,
-      movieDetails.mediaType
-    )
-    setMovieInfo(movieDetails)
-  } catch (err: unknown) {
-    toast.error(err instanceof Error ? err.message : 'ошибка сети', {
-      title: 'ошибка загрузки данных о фильме'
-    })
-  }
+  fetchMovieDetails()
 
   return {
     element: pageRoot,

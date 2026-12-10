@@ -9,9 +9,7 @@ export const config = {
     (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5173'),
 
   images: {
-    tmdbBaseUrl:
-      (import.meta.env.VITE_TMDB_IMAGE_BASE_URL as string) ||
-      'https://image.tmdb.org/t/p',
+    tmdbBaseUrl: (import.meta.env.VITE_TMDB_IMAGE_BASE_URL as string) || '/tmdb-img',
     posterSmall: 'w300',
     posterLarge: 'w500',
     backdrop: 'w1280'

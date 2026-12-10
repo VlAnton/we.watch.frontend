@@ -37,7 +37,8 @@ interface MoviesPageState {
   getMedia: SearchFn
 }
 
-export async function renderMoviesPage() {
+// 1. Функция теперь синхронная — роутер сразу рендерит каркас со скелетонами
+export function renderMoviesPage() {
   const pageRoot = pageTemplateEl.content.firstElementChild!.cloneNode(
     true
   ) as HTMLElement
@@ -68,10 +69,19 @@ export async function renderMoviesPage() {
 
   const baseSkeleton = createSkeleton({ height: store.isMobile ? '106px' : '500px' })
 
-  store.roomsWithMovies = await getUserRoomsWithMovies()
-
   const unsubs: Array<() => void> = []
   let abortController: AbortController | null = null
+  let isUnmounted = false
+
+  getUserRoomsWithMovies()
+    .then((rooms) => {
+      if (!isUnmounted) {
+        store.roomsWithMovies = rooms
+      }
+    })
+    .catch(() => {
+      toast.error('ошибка загрузки комнат')
+    })
 
   function appendMoviesToDom(items: MediaItem[], clearBefore = false) {
     if (clearBefore) {
@@ -117,6 +127,8 @@ export async function renderMoviesPage() {
         signal: abortController.signal
       })
 
+      if (isUnmounted) return
+
       const results = data.results ?? []
       state.totalPages = data.total_pages || 1
 
@@ -138,6 +150,7 @@ export async function renderMoviesPage() {
       state.page++
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') return
+      if (isUnmounted) return
 
       state.isInitialLoading = false
       toast.error(err instanceof Error ? err.message : 'Ошибка сети', {
@@ -176,8 +189,9 @@ export async function renderMoviesPage() {
         moviesListEl.style.display = 'grid'
         moviesListEl.innerHTML = ''
 
+        const skeletonCount = store.isMobile ? 2 : 4
         const fragment = document.createDocumentFragment()
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < skeletonCount; i++) {
           fragment.appendChild(baseSkeleton.cloneNode(true))
         }
         moviesListEl.appendChild(fragment)
@@ -285,6 +299,7 @@ export async function renderMoviesPage() {
   return {
     element: pageRoot,
     cleanup: () => {
+      isUnmounted = true
       observer.disconnect()
       abortController?.abort()
       unsubs.forEach((unsub) => unsub())

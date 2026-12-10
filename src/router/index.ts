@@ -23,6 +23,8 @@ const BREADCRUMBS_TITLES_MAP = {
   '^/movies$': 'каталог фильмов'
 }
 
+const AUTH_CACHE_TTL_MS = 5 * 60 * 1000 // 5 минут
+
 export class Router {
   private routes: Route[] = []
   private rootElement: HTMLElement | Promise<HTMLElement>
@@ -30,6 +32,8 @@ export class Router {
   private activeParams: Record<string, string> = {}
   private previousPath: string | null = null
   private navigationId = 0
+
+  private authCheckedAt = 0
 
   private mainLayout: MainLayoutInstance
   private mobileLayout: MobileLayoutInstance
@@ -46,7 +50,10 @@ export class Router {
     this.rootElement = rootElement
 
     const layoutProps = {
-      onLogout,
+      onLogout: () => {
+        this.resetAuthCache()
+        onLogout()
+      },
       onNavigateHome: () => this.navigate('/'),
       getCurrentRoute: () => this.currentRoute
     }
@@ -56,6 +63,10 @@ export class Router {
 
     window.addEventListener('popstate', () => {
       this.handleRoute(window.location.pathname + window.location.search)
+    })
+
+    window.addEventListener('auth:unauthorized', () => {
+      this.resetAuthCache()
     })
 
     document.addEventListener('click', (e) => {
@@ -71,6 +82,10 @@ export class Router {
         this.navigate(target.pathname + target.search)
       }
     })
+  }
+
+  public resetAuthCache(): void {
+    this.authCheckedAt = 0
   }
 
   public get params(): Record<string, string> {
@@ -122,6 +137,7 @@ export class Router {
   }
 
   public navigate(url: string): void {
+    if (window.location.pathname + window.location.search === url) return
     window.history.pushState({}, '', url)
     this.handleRoute(window.location.pathname + window.location.search)
   }
@@ -209,18 +225,33 @@ export class Router {
       return
     }
 
+    // Проверяем авторизацию только если кэш протух или ещё не проверялся
     if (matchedRoute.isProtected) {
-      try {
-        await getMe()
-      } catch {
-        if (currentNavId === this.navigationId) {
-          window.dispatchEvent(new CustomEvent('auth:unauthorized'))
+      const isAuthFresh =
+        Boolean(store.user) && Date.now() - this.authCheckedAt < AUTH_CACHE_TTL_MS
+
+      if (!isAuthFresh) {
+        try {
+          const { user } = await getMe()
+          if (!store.user && user) {
+            store.user = user
+          }
+          this.authCheckedAt = Date.now()
+        } catch {
+          this.resetAuthCache()
+          if (currentNavId === this.navigationId) {
+            window.dispatchEvent(new CustomEvent('auth:unauthorized'))
+          }
+          return
         }
-        return
       }
     }
 
     if (currentNavId !== this.navigationId) return
+
+    const currentCleanPath = this.state.currentPath?.split('?')[0]
+    const isSamePageWithNewQuery =
+      this.currentPageElement !== null && currentCleanPath === cleanPath
 
     if (this.state.currentPath && this.state.currentPath !== fullUrl) {
       this.previousPath = this.state.currentPath
@@ -229,6 +260,12 @@ export class Router {
     this.activeParams = params
     this.state.search = search
     this.state.currentPath = fullUrl
+
+    // Если изменились только query-параметры (?movies / ?tv / ?my / ?joined),
+    // не пересоздаём всю страницу — реактивные effect() внутри страницы сами обновят контент
+    if (isSamePageWithNewQuery) {
+      return
+    }
 
     if (this.currentCleanup) {
       this.currentCleanup()

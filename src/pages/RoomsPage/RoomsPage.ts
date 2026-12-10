@@ -241,15 +241,16 @@ export function renderRoomsPage(props: RoomsPageProps) {
     fetchRooms()
   }
 
-  const cleanup = () => {
-    if (abortController) {
-      abortController.abort()
+  return {
+    element: pageRoot,
+    cleanup() {
+      if (abortController) {
+        abortController.abort()
+      }
+      handleSearch.cancel()
+      pathCleanup()
+      mobileEffect()
+      tabs.forEach((tab) => tab.instance.cleanup())
     }
-    handleSearch.cancel()
-    pathCleanup()
-    mobileEffect()
-    tabs.forEach((tab) => tab.instance.cleanup())
   }
-
-  return { element: pageRoot, cleanup }
 }

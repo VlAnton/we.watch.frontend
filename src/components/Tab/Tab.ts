@@ -21,8 +21,7 @@ export function createTab(props: Props) {
     showText: props.showText ?? true
   })
 
-  const tabType = props.type ?? 'a'
-  const tabEl = document.createElement(tabType)
+  const tabEl = document.createElement('a')
 
   if (props.icon) {
     const dummyIconBtn = createIconButton({
@@ -42,9 +41,7 @@ export function createTab(props: Props) {
   tabTextEl.textContent = props.text
   tabEl.appendChild(tabTextEl)
 
-  if (tabType === 'a') {
-    ;(tabEl as HTMLLinkElement).href = props.href ?? '#'
-  }
+  tabEl.href = props.href ?? '#'
 
   if (props.width) {
     tabEl.style.width = props.width
