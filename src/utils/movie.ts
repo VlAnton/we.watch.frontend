@@ -13,19 +13,7 @@ export function getPosterUrl(
   size: PosterSize = 'w342'
 ): string {
   if (!path) {
-    return '/placeholder-poster.png'
-  }
-
-  const cleanPath = path.startsWith('/') ? path : `/${path}`
-  return `${TMDB_IMAGE_BASE}/${size}${cleanPath}`
-}
-
-export function getBackdropUrl(
-  path: string | null | undefined,
-  size: BackdropSize = 'w1280'
-): string {
-  if (!path) {
-    return '/placeholder-backdrop.png'
+    return '/images/empty_poster.jpeg'
   }
 
   const cleanPath = path.startsWith('/') ? path : `/${path}`

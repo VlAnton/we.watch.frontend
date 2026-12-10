@@ -71,6 +71,7 @@ export function renderHomePage() {
       (room) => room.watchlist.length > 0
     )
     if (!roomsWithWatchlist.length) {
+      skeletonSlider.remove()
       return
     }
 

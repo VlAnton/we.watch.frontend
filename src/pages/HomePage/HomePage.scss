@@ -2,6 +2,18 @@
   padding: 24px 0 40px;
   gap: 40px;
 
+  &__empty {
+    margin-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    align-items: center;
+
+    & img {
+      width: 50%;
+    }
+  }
+
   &__header {
     display: flex;
     flex-direction: column;

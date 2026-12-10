@@ -47,7 +47,7 @@ export function createPoster({
   fullImg.addEventListener('error', () => {
     shimmer.remove()
     thumbImg.remove()
-    fullImg.src = '/placeholder-poster.png'
+    fullImg.src = '/images/empty_poster.jpeg'
     fullImg.classList.add('lqip-container__full--loaded')
   })
 

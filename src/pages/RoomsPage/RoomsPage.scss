@@ -6,10 +6,10 @@
   }
   &__filters {
     display: grid;
-    grid-template-columns: 1fr 40px 160px;
+    grid-template-columns: 1fr 160px;
     grid-template-areas:
-      'tabs tabs tabs'
-      'search join create';
+      'tabs tabs'
+      'search create';
     align-items: flex-end;
     gap: 24px;
 
@@ -18,7 +18,7 @@
     @include mobile {
       row-gap: 24px;
       column-gap: 12px;
-      grid-template-columns: 1fr 40px 40px;
+      grid-template-columns: 1fr 40px;
     }
   }
 
@@ -40,10 +40,6 @@
 
   &__search-field {
     grid-area: search;
-  }
-
-  &__join-btn {
-    grid-area: join;
   }
 
   &__create-btn {

@@ -62,6 +62,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
     true
   ) as HTMLElement
 
+  const pageHeaderEl = pageRoot.querySelector<HTMLElement>('.page__header')!
   const roomsListEl = pageRoot.querySelector<HTMLElement>('.rooms-page__list')!
   const tabsEl = pageRoot.querySelector<HTMLElement>('.rooms-page__tabs')!
   const roomsListFiltersEl = pageRoot.querySelector<HTMLElement>('.rooms-page__filters')!
@@ -70,7 +71,15 @@ export function renderRoomsPage(props: RoomsPageProps) {
     '.rooms-page__empty-text'
   )!
 
+  const defaultEmptyText = pageListEmptyTitleEl.textContent ?? ''
   let abortController: AbortController | null = null
+  let isUnmounted = false
+
+  const state = reactive({
+    activeTab: 'my' as 'my' | 'joined',
+    query: '',
+    getRooms: getRoomsList
+  })
 
   function showSkeletons(count = 3) {
     roomsListEmptyEl.style.display = 'none'
@@ -82,11 +91,14 @@ export function renderRoomsPage(props: RoomsPageProps) {
     roomsListEl.appendChild(fragment)
   }
 
-  function renderList(rooms: Room[]) {
+  function renderList(rooms: Room[], query: string) {
     roomsListEl.innerHTML = ''
 
     if (rooms.length === 0) {
       roomsListEmptyEl.style.display = 'flex'
+      pageListEmptyTitleEl.textContent = query
+        ? `не удалось найти комнаты по запросу «${query}»`
+        : defaultEmptyText
       return
     }
 
@@ -98,7 +110,7 @@ export function renderRoomsPage(props: RoomsPageProps) {
           ...room,
           isRoomOwner: store.user?.id === room.createdBy,
           async onRoomAction() {
-            await fetchRooms()
+            await fetchRooms(state.query)
           }
         })
       )
@@ -106,7 +118,12 @@ export function renderRoomsPage(props: RoomsPageProps) {
     roomsListEl.appendChild(fragment)
   }
 
-  async function fetchRooms(query: string = '') {
+  async function fetchRooms(query: string = state.query) {
+    if (props.isMocked) {
+      renderList(MOCKED_ROOMS, query)
+      return
+    }
+
     if (abortController) {
       abortController.abort()
     }
@@ -116,18 +133,18 @@ export function renderRoomsPage(props: RoomsPageProps) {
 
     try {
       const { rooms } = await state.getRooms(query, { signal: abortController.signal })
+      if (isUnmounted) return
+
       store.rooms = rooms
       setTimeout(() => {
-        if (query && !rooms.length) {
-          roomsListEmptyEl.style.display = 'flex'
-          pageListEmptyTitleEl.textContent = `не удалось найти комнаты по запросу «${query}»`
-        }
-        renderList(rooms)
-      }, 300)
+        if (isUnmounted) return
+        renderList(rooms, query)
+      }, 200)
     } catch (err: unknown) {
       if (err instanceof DOMException && err.name === 'AbortError') {
         return
       }
+      if (isUnmounted) return
 
       roomsListEl.innerHTML = ''
       roomsListEmptyEl.style.display = 'flex'
@@ -154,31 +171,8 @@ export function renderRoomsPage(props: RoomsPageProps) {
   tabsEl.appendChild(selfTab.element)
   tabsEl.appendChild(joinedTab.element)
 
-  const tabs = [
-    { instance: selfTab, href: '/rooms?my' },
-    { instance: joinedTab, href: '/rooms?joined' }
-  ]
-
-  const pathCleanup = effect(() => {
-    const path = router.currentRoute
-    if (!path) return
-
-    tabs.forEach((tab) => {
-      const isActive = path.startsWith(tab.href)
-      tab.instance.toggleActive(isActive)
-    })
-
-    const isAnyActive = tabs.some((tab) => tab.instance.isActive)
-    if (!isAnyActive) {
-      selfTab.toggleActive(true)
-    }
-  })
-
-  const state = reactive({
-    getRooms: selfTab.isActive ? getRoomsList : getJoinedRoomsList
-  })
-
   const handleSearch = debounce((query: string) => {
+    state.query = query
     fetchRooms(query)
   }, 300)
 
@@ -198,12 +192,11 @@ export function renderRoomsPage(props: RoomsPageProps) {
   const joinRoomBtn = createIconButton({
     icon: joinSvg,
     size: 'm',
-    type: 'outlined',
+    type: 'primary',
     onClick() {
       joinRoomModal.open()
     }
   })
-  joinRoomBtn.element.classList.add('rooms-page__join-btn')
 
   const createModal = createRoomModal({
     redirect: true
@@ -221,36 +214,53 @@ export function renderRoomsPage(props: RoomsPageProps) {
     type: 'outlined',
     onClick: () => createModal.open()
   })
+  createBtnIcon.element.classList.add('rooms-page__create-btn')
   createBtn.element.classList.add('rooms-page__create-btn')
 
+  roomsListFiltersEl.appendChild(tabsEl)
+  roomsListFiltersEl.appendChild(searchField.element)
+  pageHeaderEl.appendChild(joinRoomBtn.element)
+
   const mobileEffect = effect(() => {
-    roomsListFiltersEl.innerHTML = ''
-    roomsListFiltersEl.appendChild(tabsEl)
-    roomsListFiltersEl.appendChild(searchField.element)
-    roomsListFiltersEl.appendChild(joinRoomBtn.element)
     if (store.isMobile) {
+      createBtn.element.remove()
       roomsListFiltersEl.appendChild(createBtnIcon.element)
     } else {
+      createBtnIcon.element.remove()
       roomsListFiltersEl.appendChild(createBtn.element)
     }
   })
 
-  if (props.isMocked) {
-    renderList(MOCKED_ROOMS)
-  } else {
-    fetchRooms()
-  }
+  let isFirstRun = true
+  const pathCleanup = effect(() => {
+    const path = router.currentRoute
+    if (!path) return
+
+    const nextTab = router.query.has('joined') ? 'joined' : 'my'
+
+    selfTab.toggleActive(nextTab === 'my')
+    joinedTab.toggleActive(nextTab === 'joined')
+
+    if (isFirstRun || state.activeTab !== nextTab) {
+      isFirstRun = false
+      state.activeTab = nextTab
+      state.getRooms = nextTab === 'my' ? getRoomsList : getJoinedRoomsList
+      fetchRooms(state.query)
+    }
+  })
 
   return {
     element: pageRoot,
     cleanup() {
+      isUnmounted = true
       if (abortController) {
         abortController.abort()
       }
       handleSearch.cancel()
       pathCleanup()
       mobileEffect()
-      tabs.forEach((tab) => tab.instance.cleanup())
+      selfTab.cleanup()
+      joinedTab.cleanup()
     }
   }
 }
