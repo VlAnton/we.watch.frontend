@@ -16,6 +16,8 @@ export function renderHomePage() {
     true
   ) as HTMLElement
 
+  const pageEmptyEl = pageRoot.querySelector<HTMLElement>('.home-page__empty')!
+
   const slidersCleanup: Array<() => void> = []
 
   function renderRoomRecommendations(
@@ -72,8 +74,10 @@ export function renderHomePage() {
     )
     if (!roomsWithWatchlist.length) {
       skeletonSlider.remove()
+      pageEmptyEl.style.display = 'flex'
       return
     }
+    pageEmptyEl.style.display = 'none'
 
     const recommendationsList = await Promise.all(
       roomsWithWatchlist.map(async (room) => {
